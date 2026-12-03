@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>12th TNHSC + JEE AI Tutor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f1f5f9; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: #1e293b; padding: 10px 12px; border-bottom: 1px solid #334155; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    .title { font-size: 15.5px; font-weight: 700; color: #38bdf8; }
+    .badge { background: #064e3b; color: #6ee7b7; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px; border: 1px solid #10b981; }
+    .btn-sm { background: #334155; color: #f8fafc; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 8px; font-size: 13px; width: 100%; }
+    #chat { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 94%; padding: 11px 14px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #38bdf8; margin: 9px 0 4px; font-size: 15px; }
+    .msg.ai ul, .msg.ai ol { padding-left: 18px; margin: 6px 0; }
+    .msg.ai p { margin-bottom: 6px; }
+    .msg.ai p:last-child { margin-bottom: 0; }
+    .msg.ai pre { background: #0f172a; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #334155; }
+    .msg.ai code { background: #0f172a; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
+    .msg.ai pre code { background: none; padding: 0; }
+    .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
+    .msg.ai th, .msg.ai td { border: 1px solid #475569; padding: 5px 7px; text-align: left; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; }
+    .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 6px; }
+    .src-link { background: #0f172a; color: #7dd3fc; border: 1px solid #334155; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
+    .welcome { text-align: center; margin: auto 10px; color: #94a3b8; }
+    .welcome h2 { color: #f8fafc; font-size: 18px; margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .chip { background: #1e293b; border: 1px solid #38bdf8; color: #bae6fd; padding: 8px 12px; border-radius: 20px; font-size: 12.5px; cursor: pointer; }
+    .input-bar { background: #1e293b; padding: 10px; border-top: 1px solid #334155; display: flex; gap: 8px; align-items: flex-end; }
+    textarea { flex: 1; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; resize: none; max-height: 110px; outline: none; }
+    #sendBtn { background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    #sendBtn:disabled { background: #475569; }
+    #pinGate { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    #pinInput { background: #1e293b; color: #fff; border: 1px solid #38bdf8; border-radius: 10px; padding: 12px; font-size: 20px; text-align: center; width: 180px; margin: 14px 0; letter-spacing: 6px; }
+    .btn-primary { background: #2563eb; color: #fff; border: none; width: 180px; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="pinGate">
+    <h2 style="color:#38bdf8;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
+    <p style="color:#94a3b8;font-size:14px;">Enter Study Group PIN</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
+    <button class="btn-primary" onclick="unlockApp()">Unlock</button>
+    <p id="pinErr" style="color:#f87171;font-size:13px;margin-top:8px;"></p>
+  </div>
+
+  <header>
+    <div class="top-row">
+      <div class="title-wrap">
+        <div class="title">12th TNHSC + JEE AI</div>
+        <span class="badge">Live Web Search</span>
+      </div>
+      <button class="btn-sm" onclick="newChat()">New Chat</button>
+    </div>
+    <div class="controls">
+      <select id="subject" onchange="syncMode()">
+        <option value="maths">Mathematics</option>
+        <option value="physics">Physics</option>
+        <option value="chemistry">Chemistry</option>
+        <option value="cs">Computer Science</option>
+        <option value="english">English</option>
+        <option value="tamil">Tamil</option>
+      </select>
+      <select id="mode">
+        <option value="12th TNHSC Board">12th TNHSC Board</option>
+        <option value="Public Exam & Creative Qs">Public Exam &amp; Creative Qs</option>
+        <option value="JEE Main Coach">JEE Main Coach</option>
+        <option value="Quiz / Mock Test">Quiz / Mock Test</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="chat">
+    <div class="welcome" id="welcomeBox">
+      <h2>Simple Step-by-Step Study AI</h2>
+      <p style="font-size:13.5px;">Strictly for 12th TN English Medium (all 6 subjects) and JEE Main. Searches official syllabus online — no file uploads needed.</p>
+      <div class="chips">
+        <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam Repeated Qs</button>
+        <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Interior Qs</button>
+        <button class="chip" onclick="quickAsk('Create 2 new compulsory creative 3-mark questions from Chapter 1 and solve them simply step by step.')">Creative Exam Sums</button>
+        <button class="chip" onclick="quickAsk('Teach Chapter 1 from basics to exam level in simple, easy-to-understand steps.')">Start Chapter 1 Simply</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="input-bar">
+    <textarea id="question" rows="1" placeholder="Type any Maths sum, chapter, or doubt..."></textarea>
+    <button id="sendBtn" onclick="sendMsg()">Send</button>
+  </div>
+
+  <script>
+    const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
+    let savedPin = localStorage.getItem("study_app_pin") || "";
+    let chatHistory = [];
+
+    if (PIN_REQUIRED && !savedPin) {
+      document.getElementById("pinGate").style.display = "flex";
+    }
+
+    function syncMode() {
+      const sub = document.getElementById("subject").value;
+      const modeSel = document.getElementById("mode");
+      const jeeOpt = modeSel.querySelector('option[value="JEE Main Coach"]');
+      const isNonJee = (sub === "tamil" || sub === "english" || sub === "cs");
+      if (jeeOpt) jeeOpt.disabled = isNonJee;
+      if (isNonJee && modeSel.value === "JEE Main Coach") {
+        modeSel.value = "12th TNHSC Board";
+      }
+    }
+
+    async function unlockApp() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const res = await fetch("/verify-pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        savedPin = pin;
+        localStorage.setItem("study_app_pin", pin);
+        document.getElementById("pinGate").style.display = "none";
+      } else {
+        document.getElementById("pinErr").textContent = "Wrong PIN. Try again.";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+    }
+
+    function renderSafeMd(text) {
+      try {
+        const mathBlocks = [];
+        const parts = text.split(/(```[\s\S]*?```)/g);
+        const protectedText = parts.map((part, idx) => {
+          if (idx % 2 === 1) return part;
+          let s = part;
+          s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+            const id = mathBlocks.length;
+            mathBlocks.push({ expr: expr.trim(), display: true });
+            return `@@MATHBLOCK${id}@@`;
+          });
+          s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => {
+            const id = mathBlocks.length;
+            mathBlocks.push({ expr: expr.trim(), display: true });
+            return `@@MATHBLOCK${id}@@`;
+          });
+          s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => {
+            const id = mathBlocks.length;
+            mathBlocks.push({ expr: expr.trim(), display: false });
+            return `@@MATHBLOCK${id}@@`;
+          });
+          s = s.replace(/\$([^\n$]+?)\$/g, (full, expr) => {
+            if (/^\s|\s$/.test(expr)) return full;
+            const id = mathBlocks.length;
+            mathBlocks.push({ expr: expr.trim(), display: false });
+            return `@@MATHBLOCK${id}@@`;
+          });
+          return s;
+        }).join("");
+
+        let html = typeof marked !== "undefined" ? marked.parse(protectedText) : escapeHtml(protectedText);
+        if (typeof DOMPurify !== "undefined") {
+          html = DOMPurify.sanitize(html);
+        }
+
+        html = html.replace(/@@MATHBLOCK(\d+)@@/g, (_, idxStr) => {
+          const item = mathBlocks[Number(idxStr)];
+          if (!item) return "";
+          if (typeof katex !== "undefined") {
+            try {
+              return katex.renderToString(item.expr, { displayMode: item.display, throwOnError: false, trust: false });
+            } catch (e) {}
+          }
+          return `<code>${escapeHtml(item.expr)}</code>`;
+        });
+        return html;
+      } catch (e) {
+        return escapeHtml(text);
+      }
+    }
+
+    function appendSources(container, sources) {
+      if (!Array.isArray(sources) || !sources.length) return;
+      const wrap = document.createElement("div");
+      wrap.className = "sources";
+      sources.forEach(s => {
+        if (s.uri && (s.uri.startsWith("http://") || s.uri.startsWith("https://"))) {
+          const a = document.createElement("a");
+          a.className = "src-link";
+          a.href = s.uri;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Source: " + (s.title || "Web");
+          wrap.appendChild(a);
+        }
+      });
+      if (wrap.children.length) container.appendChild(wrap);
+    }
+
+    function addBubble(text, who) {
+      const wb = document.getElementById("welcomeBox");
+      if (wb) wb.remove();
+      const chat = document.getElementById("chat");
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      if (who === "ai") div.innerHTML = renderSafeMd(text);
+      else div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("question").value = text;
+      sendMsg();
+    }
+
+    function newChat() {
+      chatHistory = [];
+      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>New Study Session</h2><p style="font-size:13.5px;">Pick your subject and mode above, then ask any sum or question.</p></div>';
+    }
+
+    async function sendMsg() {
+      const input = document.getElementById("question");
+      const btn = document.getElementById("sendBtn");
+      const q = input.value.trim();
+      if (!q) return;
+
+      const subject = document.getElementById("subject").value;
+      const mode = document.getElementById("mode").value;
+
+      addBubble(q, "user");
+      input.value = "";
+      btn.disabled = true;
+      const loading = addBubble("Searching syllabus & solving step by step...", "ai");
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject, mode, question: q, history: chatHistory, pin: savedPin })
+        });
+        const data = await res.json();
+        const reply = data.reply || "No reply received.";
+        loading.innerHTML = renderSafeMd(reply);
+        appendSources(loading, data.sources);
+        chatHistory.push({ role: "user", text: q });
+        chatHistory.push({ role: "model", text: reply });
+      } catch (err) {
+        loading.textContent = "Connection error. Wait 20 seconds if the server is waking up, then try again.";
+      } finally {
+        btn.disabled = false;
+        document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+      }
+    }
+
+    document.getElementById("question").addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMsg();
+      }
+    });
+  </script>
+</body>
+</html>

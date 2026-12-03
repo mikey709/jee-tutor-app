@@ -1,0 +1,8 @@
+{
+  "name": "12th TNHSC + JEE AI Tutor",
+  "short_name": "TNHSC JEE AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}

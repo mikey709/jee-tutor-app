@@ -2,57 +2,198 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="/static/manifest.json" />
-  <title>12th TNHSC + JEE AI Tutor</title>
+  <title>12th TNHSC + JEE AI Coach</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0f172a; color: #f1f5f9; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    header { background: #1e293b; padding: 10px 12px; border-bottom: 1px solid #334155; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .title-wrap { display: flex; align-items: center; gap: 8px; }
-    .title { font-size: 15.5px; font-weight: 700; color: #38bdf8; }
-    .badge { background: #064e3b; color: #6ee7b7; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px; border: 1px solid #10b981; }
-    .btn-sm { background: #334155; color: #f8fafc; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 8px; font-size: 13px; width: 100%; }
-    #chat { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 94%; padding: 11px 14px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
-    .msg.user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-bottom-left-radius: 4px; }
-    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #38bdf8; margin: 9px 0 4px; font-size: 15px; }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: #090d1a; color: #f8fafc; }
+    body { display: flex; flex-direction: column; height: 100dvh; }
+
+    /* Motivational Gold & Midnight Theme */
+    header {
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #172554 100%);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .title {
+      font-size: 15px; font-weight: 800; letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #fbbf24, #fde68a, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .top-actions { display: flex; gap: 6px; }
+    .btn-sm {
+      background: rgba(255, 255, 255, 0.1); color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.96); }
+
+    .quote-bar {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid #f59e0b;
+      color: #fef3c7;
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px; }
+    select {
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px;
+      padding: 7px 8px; font-size: 12.5px; font-weight: 600; width: 100%;
+    }
+
+    .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lang-btn {
+      background: #0f172a; color: #cbd5e1;
+      border: 1px solid #334155; border-radius: 8px;
+      padding: 6px 4px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .lang-btn.active {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: #090d1a; border-color: #fbbf24;
+    }
+
+    #chat {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 45%), #090d1a;
+    }
+    .msg { max-width: 94%; padding: 11px 14px; border-radius: 15px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; border-bottom-right-radius: 4px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #131c31; color: #e2e8f0;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #fbbf24; margin: 9px 0 4px; font-size: 15px; }
+    .msg.ai strong { color: #fef08a; }
     .msg.ai ul, .msg.ai ol { padding-left: 18px; margin: 6px 0; }
     .msg.ai p { margin-bottom: 6px; }
     .msg.ai p:last-child { margin-bottom: 0; }
-    .msg.ai pre { background: #0f172a; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #334155; }
-    .msg.ai code { background: #0f172a; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
+    .msg.ai pre { background: #090d1a; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #334155; }
+    .msg.ai code { background: #090d1a; padding: 2px 5px; border-radius: 4px; font-size: 13px; color: #7dd3fc; }
     .msg.ai pre code { background: none; padding: 0; }
     .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
     .msg.ai th, .msg.ai td { border: 1px solid #475569; padding: 5px 7px; text-align: left; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; }
+    .user-img-preview { max-width: 190px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid rgba(255,255,255,0.25); }
+    .user-file-tag { display: inline-block; margin-top: 5px; background: rgba(0,0,0,0.28); padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+
     .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 6px; }
-    .src-link { background: #0f172a; color: #7dd3fc; border: 1px solid #334155; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
-    .welcome { text-align: center; margin: auto 10px; color: #94a3b8; }
-    .welcome h2 { color: #f8fafc; font-size: 18px; margin-bottom: 6px; }
+    .src-link { background: #090d1a; color: #7dd3fc; border: 1px solid #334155; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
+
+    .welcome { text-align: center; margin: auto 8px; color: #cbd5e1; }
+    .welcome h2 { color: #fbbf24; font-size: 19px; margin-bottom: 6px; }
+    .welcome p { font-size: 13.5px; color: #94a3b8; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
-    .chip { background: #1e293b; border: 1px solid #38bdf8; color: #bae6fd; padding: 8px 12px; border-radius: 20px; font-size: 12.5px; cursor: pointer; }
-    .input-bar { background: #1e293b; padding: 10px; border-top: 1px solid #334155; display: flex; gap: 8px; align-items: flex-end; }
-    textarea { flex: 1; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; resize: none; max-height: 110px; outline: none; }
-    #sendBtn { background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    #sendBtn:disabled { background: #475569; }
-    #pinGate { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-    #pinInput { background: #1e293b; color: #fff; border: 1px solid #38bdf8; border-radius: 10px; padding: 12px; font-size: 20px; text-align: center; width: 180px; margin: 14px 0; letter-spacing: 6px; }
-    .btn-primary { background: #2563eb; color: #fff; border: none; width: 180px; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .chip {
+      background: #131c31; border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7; padding: 8px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Attachment Preview Bar */
+    #attachBar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: #172036; border-top: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 7px 12px; font-size: 12.5px; color: #fde68a; flex-shrink: 0;
+    }
+    .attach-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    #attachThumb { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; display: none; border: 1px solid #fbbf24; }
+    #attachName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .remove-attach { background: #7f1d1d; color: #fecaca; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* Input Bar + Safe Bottom Clearance for Android 3-Button Bar */
+    .input-wrap {
+      background: #111827;
+      border-top: 1px solid rgba(251, 191, 36, 0.3);
+      flex-shrink: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .input-bar {
+      padding: 8px 8px 10px 8px;
+      display: flex; gap: 6px; align-items: flex-end;
+    }
+    .tool-btn {
+      background: #1e293b; color: #fbbf24;
+      border: 1px solid #334155; border-radius: 11px;
+      width: 40px; height: 42px; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .tool-btn:active { transform: scale(0.94); }
+    .tool-btn.listening {
+      background: #dc2626; color: #fff; border-color: #fca5a5;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    textarea {
+      flex: 1; min-width: 0; background: #090d1a; color: #fff;
+      border: 1px solid #475569; border-radius: 12px;
+      padding: 10px 11px; font-size: 14.5px; resize: none;
+      max-height: 105px; min-height: 42px; outline: none;
+    }
+    textarea:focus { border-color: #fbbf24; }
+    #sendBtn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d1a; border: none; border-radius: 11px;
+      height: 42px; padding: 0 14px; font-weight: 800; font-size: 13.5px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    #sendBtn:disabled { background: #475569; color: #cbd5e1; }
+
+    /* Dedicated bottom spacer so Android 3-button nav bar NEVER covers the input box */
+    #navSpacer {
+      height: 54px;
+      background: #0b1120;
+      transition: height 0.15s ease;
+    }
+    #navSpacer.collapsed { height: 0px; }
+
+    #pinGate {
+      position: fixed; inset: 0; background: #090d1a; z-index: 100;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    #pinInput {
+      background: #131c31; color: #fff; border: 1px solid #fbbf24;
+      border-radius: 10px; padding: 12px; font-size: 20px; text-align: center;
+      width: 180px; margin: 14px 0; letter-spacing: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: #090d1a; border: none; width: 180px; padding: 10px;
+      border-radius: 8px; font-weight: 800; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div id="pinGate">
-    <h2 style="color:#38bdf8;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
+    <h2 style="color:#fbbf24;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
     <p style="color:#94a3b8;font-size:14px;">Enter Study Group PIN</p>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
     <button class="btn-primary" onclick="unlockApp()">Unlock</button>
@@ -62,11 +203,16 @@
   <header>
     <div class="top-row">
       <div class="title-wrap">
-        <div class="title">12th TNHSC + JEE AI</div>
-        <span class="badge">Live Web Search</span>
+        <div class="title">12th TNHSC + JEE Coach</div>
       </div>
-      <button class="btn-sm" onclick="newChat()">New Chat</button>
+      <div class="top-actions">
+        <button class="btn-sm" id="liftBtn" onclick="toggleLift()" title="Adjust bottom space for phone buttons">Bar: Up</button>
+        <button class="btn-sm" onclick="newChat()">New Chat</button>
+      </div>
     </div>
+
+    <div class="quote-bar" id="quoteBar">Dream big, stay consistent — every problem solved today builds your future.</div>
+
     <div class="controls">
       <select id="subject" onchange="syncMode()">
         <option value="maths">Mathematics</option>
@@ -83,33 +229,113 @@
         <option value="Quiz / Mock Test">Quiz / Mock Test</option>
       </select>
     </div>
+
+    <div class="lang-row">
+      <button class="lang-btn active" id="lang-English" onclick="setLang('English')">English</button>
+      <button class="lang-btn" id="lang-Thanglish" onclick="setLang('Thanglish')">Thanglish</button>
+      <button class="lang-btn" id="lang-Tamil" onclick="setLang('Tamil')">தமிழ்</button>
+    </div>
   </header>
 
   <main id="chat">
     <div class="welcome" id="welcomeBox">
-      <h2>Simple Step-by-Step Study AI</h2>
-      <p style="font-size:13.5px;">Strictly for 12th TN English Medium (all 6 subjects) and JEE Main. Searches official syllabus online — no file uploads needed.</p>
+      <h2>Ready to Win Today?</h2>
+      <p>Type, speak with the Mic, snap a Camera photo of any sum, or attach a PDF. Supports English, Thanglish, and Tamil.</p>
       <div class="chips">
-        <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam Repeated Qs</button>
-        <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Interior Qs</button>
-        <button class="chip" onclick="quickAsk('Create 2 new compulsory creative 3-mark questions from Chapter 1 and solve them simply step by step.')">Creative Exam Sums</button>
-        <button class="chip" onclick="quickAsk('Teach Chapter 1 from basics to exam level in simple, easy-to-understand steps.')">Start Chapter 1 Simply</button>
+        <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam 5M Qs</button>
+        <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Qs</button>
+        <button class="chip" onclick="quickAsk('Create 2 new compulsory creative 3-mark sums from Chapter 1 and solve them simply step by step.')">Creative Sums</button>
+        <button class="chip" onclick="quickAsk('Teach Chapter 1 from basics to exam level in simple, easy steps.')">Teach Chapter 1</button>
       </div>
     </div>
   </main>
 
-  <div class="input-bar">
-    <textarea id="question" rows="1" placeholder="Type any Maths sum, chapter, or doubt..."></textarea>
-    <button id="sendBtn" onclick="sendMsg()">Send</button>
+  <div id="attachBar">
+    <div class="attach-left">
+      <img id="attachThumb" alt="preview" />
+      <span id="attachName">Attached file</span>
+    </div>
+    <button class="remove-attach" onclick="clearAttachment()">Remove</button>
+  </div>
+
+  <!-- Hidden file & camera pickers -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFilePick(this)" />
+  <input type="file" id="fileInput" accept="image/*,.pdf,.txt" style="display:none" onchange="handleFilePick(this)" />
+
+  <div class="input-wrap">
+    <div class="input-bar">
+      <button class="tool-btn" onclick="document.getElementById('cameraInput').click()" title="Open Camera">📷</button>
+      <button class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Attach Photo or PDF">📎</button>
+      <button class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
+      <textarea id="question" rows="1" placeholder="Ask in English, Thanglish or தமிழ்..."></textarea>
+      <button id="sendBtn" onclick="sendMsg()">Send</button>
+    </div>
+    <div id="navSpacer"></div>
   </div>
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
     let savedPin = localStorage.getItem("study_app_pin") || "";
+    let currentLang = localStorage.getItem("study_app_lang") || "English";
+    let liftEnabled = localStorage.getItem("study_app_lift") !== "off"; // Default ON to clear 3 Android buttons
     let chatHistory = [];
+    let currentAttachment = null;
+    let recognition = null;
+    let isListening = false;
+
+    const QUOTES = [
+      "Small daily wins create unstoppable exam results. Keep pushing!",
+      "Don't stop when you're tired. Stop when the chapter is mastered.",
+      "Every tough Maths sum you solve today makes Public Exam & JEE feel easy.",
+      "Discipline beats luck — 1 focused hour today is worth 10 rushed hours later.",
+      "Believe in your preparation. Centum & top rank start with this single step.",
+      "Consistency is your superpower. Stay sharp, stay focused!"
+    ];
+    document.getElementById("quoteBar").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
     if (PIN_REQUIRED && !savedPin) {
       document.getElementById("pinGate").style.display = "flex";
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("study_app_lang", lang);
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("lang-" + lang);
+      if (btn) btn.classList.add("active");
+    }
+    setLang(currentLang);
+
+    // Fix Android 3-button bottom bar overlap + keyboard resize
+    const navSpacer = document.getElementById("navSpacer");
+    const liftBtn = document.getElementById("liftBtn");
+    const questionBox = document.getElementById("question");
+
+    function updateSpacer(keyboardOpen) {
+      if (!liftEnabled || keyboardOpen) {
+        navSpacer.classList.add("collapsed");
+      } else {
+        navSpacer.classList.remove("collapsed");
+      }
+      liftBtn.textContent = liftEnabled ? "Bar: Up" : "Bar: Low";
+    }
+
+    function toggleLift() {
+      liftEnabled = !liftEnabled;
+      localStorage.setItem("study_app_lift", liftEnabled ? "on" : "off");
+      updateSpacer(false);
+    }
+    updateSpacer(false);
+
+    questionBox.addEventListener("focus", () => updateSpacer(true));
+    questionBox.addEventListener("blur", () => setTimeout(() => updateSpacer(false), 180));
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        document.body.style.height = window.visualViewport.height + "px";
+        const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
+        updateSpacer(kbOpen);
+      });
     }
 
     function syncMode() {
@@ -138,6 +364,137 @@
       } else {
         document.getElementById("pinErr").textContent = "Wrong PIN. Try again.";
       }
+    }
+
+    // Inbuilt Microphone (Voice to Text)
+    function toggleMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Built-in mic is blocked inside this app container. Tip: Tap the mic icon on your phone keyboard, or open your Render link in Chrome.");
+        return;
+      }
+      const micBtn = document.getElementById("micBtn");
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = currentLang === "Tamil" ? "ta-IN" : "en-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        questionBox.placeholder = "Listening... speak now";
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        questionBox.value = (questionBox.value ? questionBox.value + " " : "") + transcript;
+        questionBox.focus();
+      };
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed") {
+          alert("Microphone permission denied. Allow Microphone in your phone's App Settings for this app.");
+        }
+      };
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        questionBox.placeholder = "Ask in English, Thanglish or தமிழ்...";
+      };
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        micBtn.classList.remove("listening");
+      }
+    }
+
+    // Camera & File Attachment Handling (with auto image compression for fast mobile upload)
+    function handleFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isTxt = file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt");
+
+      if (!isImage && !isPdf && !isTxt) {
+        alert("Please select a photo (JPG/PNG), PDF, or TXT file.");
+        input.value = "";
+        return;
+      }
+
+      if (!isImage && file.size > 6 * 1024 * 1024) {
+        alert("File is too large (max 6 MB). Try a smaller PDF or take a photo of the page.");
+        input.value = "";
+        return;
+      }
+
+      if (isImage) {
+        compressImage(file, (b64, dataUrl) => {
+          currentAttachment = { name: file.name || "camera-photo.jpg", mime_type: "image/jpeg", data: b64, preview: dataUrl };
+          showAttachmentBar();
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const b64 = dataUrl.split(",")[1];
+          const mime = isPdf ? "application/pdf" : "text/plain";
+          currentAttachment = { name: file.name, mime_type: mime, data: b64, preview: null };
+          showAttachmentBar();
+        };
+        reader.readAsDataURL(file);
+      }
+      input.value = "";
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          callback(dataUrl.split(",")[1], dataUrl);
+        };
+        img.onerror = () => {
+          const dataUrl = e.target.result;
+          callback(dataUrl.split(",")[1], dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showAttachmentBar() {
+      const bar = document.getElementById("attachBar");
+      const thumb = document.getElementById("attachThumb");
+      const nameEl = document.getElementById("attachName");
+      nameEl.textContent = currentAttachment.name;
+      if (currentAttachment.preview) {
+        thumb.src = currentAttachment.preview;
+        thumb.style.display = "block";
+      } else {
+        thumb.style.display = "none";
+      }
+      bar.style.display = "flex";
+    }
+
+    function clearAttachment() {
+      currentAttachment = null;
+      document.getElementById("attachBar").style.display = "none";
+      document.getElementById("attachThumb").src = "";
     }
 
     function escapeHtml(str) {
@@ -214,64 +571,94 @@
       if (wrap.children.length) container.appendChild(wrap);
     }
 
-    function addBubble(text, who) {
+    function addBubble(text, who, attachObj) {
       const wb = document.getElementById("welcomeBox");
       if (wb) wb.remove();
       const chat = document.getElementById("chat");
       const div = document.createElement("div");
       div.className = "msg " + who;
-      if (who === "ai") div.innerHTML = renderSafeMd(text);
-      else div.textContent = text;
+      if (who === "ai") {
+        div.innerHTML = renderSafeMd(text);
+      } else {
+        div.textContent = text;
+        if (attachObj) {
+          if (attachObj.preview) {
+            const img = document.createElement("img");
+            img.src = attachObj.preview;
+            img.className = "user-img-preview";
+            div.appendChild(img);
+          } else {
+            const tag = document.createElement("div");
+            tag.className = "user-file-tag";
+            tag.textContent = "📎 " + attachObj.name;
+            div.appendChild(tag);
+          }
+        }
+      }
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
       return div;
     }
 
     function quickAsk(text) {
-      document.getElementById("question").value = text;
+      questionBox.value = text;
       sendMsg();
     }
 
     function newChat() {
       chatHistory = [];
-      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>New Study Session</h2><p style="font-size:13.5px;">Pick your subject and mode above, then ask any sum or question.</p></div>';
+      clearAttachment();
+      document.getElementById("quoteBar").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Fresh Study Session!</h2><p>Pick your subject, mode, and language above — then type, speak, or snap a photo of your question.</p></div>';
     }
 
     async function sendMsg() {
-      const input = document.getElementById("question");
       const btn = document.getElementById("sendBtn");
-      const q = input.value.trim();
-      if (!q) return;
+      const q = questionBox.value.trim();
+      const att = currentAttachment;
+      if (!q && !att) return;
 
       const subject = document.getElementById("subject").value;
       const mode = document.getElementById("mode").value;
 
-      addBubble(q, "user");
-      input.value = "";
+      addBubble(q || "Solve/explain this attachment", "user", att);
+      questionBox.value = "";
+      questionBox.blur();
+      clearAttachment();
       btn.disabled = true;
-      const loading = addBubble("Searching syllabus & solving step by step...", "ai");
+      const loading = addBubble("Solving step by step...", "ai");
+
+      const payload = {
+        subject,
+        mode,
+        language: currentLang,
+        question: q,
+        history: chatHistory,
+        pin: savedPin,
+        attachment: att ? { name: att.name, mime_type: att.mime_type, data: att.data } : null
+      };
 
       try {
         const res = await fetch("/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subject, mode, question: q, history: chatHistory, pin: savedPin })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         const reply = data.reply || "No reply received.";
         loading.innerHTML = renderSafeMd(reply);
         appendSources(loading, data.sources);
-        chatHistory.push({ role: "user", text: q });
+        chatHistory.push({ role: "user", text: q || ("[Attached: " + att.name + "]") });
         chatHistory.push({ role: "model", text: reply });
       } catch (err) {
-        loading.textContent = "Connection error. Wait 20 seconds if the server is waking up, then try again.";
+        loading.textContent = "Connection error. If Render just woke up, wait 20 seconds and send again.";
       } finally {
         btn.disabled = false;
         document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
       }
     }
 
-    document.getElementById("question").addEventListener("keydown", function(e) {
+    questionBox.addEventListener("keydown", function(e) {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         sendMsg();

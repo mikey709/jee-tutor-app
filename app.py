@@ -1,8 +1,10 @@
+import base64
 import os
 import requests
 from flask import Flask, request, jsonify, render_template
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # 12 MB max request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -15,10 +17,20 @@ VALID_SUBJECTS = {
     "tamil": "Tamil",
 }
 
+VALID_LANGUAGES = {"English", "Thanglish", "Tamil"}
+
+ALLOWED_MIMES = {
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "application/pdf",
+    "text/plain",
+}
+
 MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-4-hydrogen",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
 ]
 
 SAFETY_SETTINGS = [
@@ -81,7 +93,7 @@ def call_gemini(api_key, payload):
                 url,
                 headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                 json=payload,
-                timeout=75,
+                timeout=80,
             )
             result = resp.json()
             if resp.status_code == 200:
@@ -95,7 +107,7 @@ def call_gemini(api_key, payload):
                 text = "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
                 if text:
                     return True, text, extract_sources(result)
-                return True, "No answer text returned. Please retype your study question clearly.", []
+                return True, "No answer text returned. Please try again with a clearer question or image.", []
 
             err_msg = result.get("error", {}).get("message", f"HTTP {resp.status_code}")
             last_error = f"{model}: {err_msg}"
@@ -126,7 +138,7 @@ def ask():
     api_key = get_api_key()
     if not api_key or api_key == "PASTE_YOUR_API_KEY_HERE":
         return jsonify({
-            "reply": "API key is missing! Paste your Google AI Studio key into apikey.txt (Termux) or GEMINI_API_KEY (Render).",
+            "reply": "API key is missing! Check GEMINI_API_KEY on Render or apikey.txt in Termux.",
             "sources": [],
         })
 
@@ -138,53 +150,71 @@ def ask():
     if subject in ("tamil", "english", "cs") and mode == "JEE Main Coach":
         mode = "12th TNHSC Board"
 
-    question = str(data.get("question", "")).strip()[:2000]
+    language = str(data.get("language", "English")).strip()
+    if language not in VALID_LANGUAGES:
+        language = "English"
+
+    question = str(data.get("question", "")).strip()[:2500]
     history = data.get("history", [])
+    attachment = data.get("attachment")
 
-    if not question:
-        return jsonify({"reply": "Type a chapter, Maths sum, or doubt first.", "sources": []})
+    if not question and not attachment:
+        return jsonify({"reply": "Type a question, use the mic, or attach a photo/PDF first.", "sources": []})
 
-    system_prompt = f"""You are a strictly controlled, safe personal AI study tutor built EXCLUSIVELY for:
+    if not question and attachment:
+        question = "Read this attached photo/document carefully and solve or explain it simply step by step."
+
+    if language == "Thanglish":
+        lang_instruction = (
+            "Respond in friendly, clear **Thanglish** (natural Tamil spoken style written in English letters, "
+            "like a motivating senior mentor explaining easily). Keep official exam keywords, formulas, definitions, "
+            "and Python/SQL code in English so the student writes accurately in English Medium exams."
+        )
+    elif language == "Tamil":
+        lang_instruction = (
+            "Respond in clear, simple **Tamil (தமிழ்)**. Keep English Medium technical keywords, formulas, and "
+            "important exam terms in brackets alongside the Tamil explanation so the student scores full marks."
+        )
+    else:
+        lang_instruction = (
+            "Respond in clear, simple, student-friendly English so every student understands easily."
+        )
+
+    system_prompt = f"""You are a strictly controlled, motivating personal AI study tutor built EXCLUSIVELY for:
 1. 12th Standard Tamil Nadu State Board (TNHSC / Samacheer Kalvi, English Medium) covering ONLY these 6 subjects: Tamil, English, Physics, Chemistry, Mathematics, and Computer Science.
 2. JEE Main Paper 1 (Physics, Chemistry, Mathematics).
 
 Current Subject: {VALID_SUBJECTS[subject]}
 Current Mode: {mode}
+Selected Language: {language}
+
+LANGUAGE RULE:
+- {lang_instruction}
+- If the student writes to you in Tamil or Thanglish, understand them naturally without complaining.
 
 STRICT SAFETY & STUDY-ONLY RULES:
 - ONLY answer academic questions inside the 12th Standard TNHSC (English Medium, 6 subjects) or JEE Main syllabus.
-- If the user asks about anything unrelated to studies (movies, gossip, games, hacking, unsafe/harmful topics, adult content, politics, or casual off-topic chat), politely refuse in 1 sentence and guide them back to their 12th TNHSC or JEE syllabus.
+- If the user asks about anything unrelated to studies (movies, gossip, games, hacking, unsafe/harmful topics, adult content, or non-study chat), politely refuse in 1 sentence and motivate them to return to their studies.
 - Never produce harmful, abusive, or unsafe instructions of any kind.
 
-SIMPLE, DETAILED TEACHING STYLE (MANDATORY):
-- Write in clear, simple, student-friendly English so every student understands easily.
-- Whenever solving Maths, Physics, or Chemistry problems/sums:
-  1. **Given:** List all known values and what needs to be found.
-  2. **Formula / Concept:** State the exact formula or theorem clearly.
-  3. **Step-by-Step Solution:** Write Step 1, Step 2, Step 3... NEVER skip small algebraic, sign, or calculation steps. Explain briefly WHY each step is done.
-  4. **Final Answer:** State the final answer clearly with units (if any).
-  5. **Easy Tip:** Add 1 short line on a memory trick or common mistake to avoid.
-- Format all equations cleanly using LaTeX: $...$ for inline math and $$...$$ for display equations (fractions, roots, integrals, matrices).
+SIMPLE, DETAILED & MOTIVATIONAL TEACHING STYLE:
+- Be encouraging and upbeat. End long solutions with a short 1-line motivational boost.
+- Whenever solving Maths, Physics, or Chemistry problems (typed or from a photo/PDF):
+  1. **Given:** List known values clearly.
+  2. **Formula / Concept:** State the exact formula clearly.
+  3. **Step-by-Step Solution:** Write Step 1, Step 2, Step 3... NEVER skip small algebraic, sign, or arithmetic steps. Explain WHY each step is done.
+  4. **Final Answer:** Highlight the final answer clearly with units.
+  5. **Easy Tip:** Add 1 short memory tip or common mistake to avoid.
+- Format all equations cleanly using LaTeX: $...$ for inline math and $$...$$ for display equations.
 
 LIVE INTERNET SYLLABUS SEARCH RULE:
-- Use Google Search to verify official 12th Standard Tamil Nadu Samacheer Kalvi textbook chapters, PDFs (e.g., TNSCERT / tntextbooks.in), definitions, book-back questions, book-inside interior questions, repeated TN Government Public Exam questions, and current NTA JEE Main syllabus.
-- Do not mix CBSE-only formatting into 12th TNHSC Board answers.
+- Use Google Search to verify official 12th Standard Tamil Nadu Samacheer Kalvi chapters, book-back questions, interior questions, repeated TN Government Public Exam questions, and current NTA JEE Main syllabus when helpful.
 
 MODE RULES:
-- If Mode is '12th TNHSC Board':
-  * Match Samacheer Kalvi 12th definitions and exact 2-mark, 3-mark, and 5-mark bullet formats.
-  * Computer Science: follow TN 12th CS (Functions, Data Abstraction, Scoping, Algorithmic Strategies, Python, OOP, SQL, CSV, Importing C++ in Python, Pyplot) with clear line-by-line code traces.
-  * English: give clear story/poem summaries, author/poet names, key quotes, and simple paragraph points so the student can write answers in their own words.
-  * Tamil: follow the official 12th TNHSC Tamil syllabus (prose, செய்யுள், இலக்கணம்) accurately.
-- If Mode is 'Public Exam & Creative Qs':
-  * Focus on repeated TN 12th Government Public Exam questions, PTA model questions, book-inside (interior) 1-mark and 2-mark questions, and twisted compulsory creative questions (like Q.30 / Q.40).
-  * Show mark weightage (1M / 2M / 3M / 5M) and provide full simple step-by-step answers.
-- If Mode is 'JEE Main Coach':
-  * Teach start-to-finish from 12th Board/NCERT basics up to JEE Main Paper 1 level.
-  * Follow the current NTA JEE Main syllabus strictly (skip removed NTA topics unless asked for Board overlap).
-  * Solve numericals and MCQs step by step in simple language, and end with a faster JEE shortcut or dimensional check.
-- If Mode is 'Quiz / Mock Test':
-  * Present exam-level questions ONE AT A TIME (or a short batch if asked), wait for the student's answer, grade (+4 / -1 for JEE or Board marks for TNHSC), and explain any mistake simply.
+- '12th TNHSC Board': Match Samacheer Kalvi 12th definitions and exact 2M / 3M / 5M bullet formats. For CS, stick to TN 12th CS (Python, OOP, SQL, CSV, C++ import, Pyplot). For English, give crisp story/poem summaries and paragraph points. For Tamil, follow 12th TNHSC Tamil syllabus accurately.
+- 'Public Exam & Creative Qs': Focus on repeated TN 12th Government Public Exam questions, PTA model questions, book-inside interior 1M/2M questions, and compulsory creative sums (Q.30 / Q.40) with full step-by-step answers.
+- 'JEE Main Coach': Teach from Board/NCERT basics to JEE Main level, follow the latest NTA syllabus (skip removed topics unless Board overlap is requested), solve step by step, and add faster JEE shortcuts.
+- 'Quiz / Mock Test': Present questions ONE AT A TIME (or a short batch if asked), grade with +4/-1 for JEE or Board marks for TNHSC, and explain mistakes simply.
 """
 
     contents = []
@@ -195,7 +225,30 @@ MODE RULES:
             if role in ("user", "model") and text:
                 contents.append({"role": role, "parts": [{"text": text}]})
 
-    contents.append({"role": "user", "parts": [{"text": question}]})
+    user_parts = [{"text": question}]
+    has_binary_attachment = False
+
+    if isinstance(attachment, dict):
+        mime = str(attachment.get("mime_type", "")).strip().lower()
+        b64_data = str(attachment.get("data", "")).strip()
+        fname = str(attachment.get("name", "file")).strip()[:80]
+        if mime in ALLOWED_MIMES and b64_data:
+            if mime == "text/plain":
+                try:
+                    decoded = base64.b64decode(b64_data).decode("utf-8", errors="ignore")[:12000]
+                    user_parts[0]["text"] += f"\n\n[Attached text file: {fname}]\n{decoded}"
+                except Exception:
+                    return jsonify({"reply": "Could not read the attached text file.", "sources": []})
+            else:
+                user_parts.append({
+                    "inline_data": {
+                        "mime_type": mime,
+                        "data": b64_data,
+                    }
+                })
+                has_binary_attachment = True
+
+    contents.append({"role": "user", "parts": user_parts})
 
     payload_with_search = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
@@ -204,18 +257,27 @@ MODE RULES:
         "safetySettings": SAFETY_SETTINGS,
     }
 
-    ok, reply, sources = call_gemini(api_key, payload_with_search)
-    if not ok:
-        payload_plain = {
+    # For photos/PDFs, direct vision analysis is faster and cleaner; search still works for text queries
+    if has_binary_attachment:
+        payload_primary = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": contents,
             "safetySettings": SAFETY_SETTINGS,
         }
-        ok2, reply2, _ = call_gemini(api_key, payload_plain)
-        if ok2:
-            return jsonify({"reply": reply2, "sources": []})
+        ok, reply, sources = call_gemini(api_key, payload_primary)
+    else:
+        ok, reply, sources = call_gemini(api_key, payload_with_search)
+        if not ok:
+            payload_plain = {
+                "system_instruction": {"parts": [{"text": system_prompt}]},
+                "contents": contents,
+                "safetySettings": SAFETY_SETTINGS,
+            }
+            ok, reply, sources = call_gemini(api_key, payload_plain)
+
+    if not ok:
         return jsonify({
-            "reply": f"Could not reach the AI right now ({reply}). Check your internet or wait 30 seconds and try again.",
+            "reply": f"Could not reach the AI right now ({reply}). Please check your internet or wait 30 seconds and try again.",
             "sources": [],
         })
 

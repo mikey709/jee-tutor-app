@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0b0d" />
   <link rel="manifest" href="/static/manifest.json" />
   <title>12th TNHSC + JEE AI</title>
@@ -11,24 +11,19 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    /* Pure unmodified document scrolling for maximum Android WebView compatibility */
     html, body {
-      width: 100%;
-      min-height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior-y: none;
-      -webkit-overflow-scrolling: touch;
+      margin: 0;
+      padding: 0;
       background: #0b0b0d;
       color: #f4f4f5;
     }
 
-    /* Compact Pure Dark Top Bar */
     header {
-      position: fixed;
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       z-index: 30;
       background: #141417;
       padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 7px 10px;
@@ -45,8 +40,13 @@
       font-size: 13.5px;
       font-weight: 700;
       color: #f4f4f5;
-      letter-spacing: 0.2px;
       white-space: nowrap;
+    }
+    .ver {
+      font-size: 10px;
+      color: #4ade80;
+      font-weight: 700;
+      margin-left: 4px;
     }
     .top-actions { display: flex; gap: 5px; }
     .btn-sm {
@@ -59,7 +59,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-sm:active { background: #2c2c34; }
 
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     select {
@@ -73,28 +72,36 @@
       width: 100%;
       outline: none;
     }
-    select:focus { border-color: #52525b; }
 
-    /* Native-scroll Chat Area */
+    /* Normal block container - zero overflow traps */
     #chat {
-      min-height: 100dvh;
-      padding: 86px 12px 130px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      touch-action: pan-y;
-      background: #0b0b0d;
+      padding: 12px 12px 160px 12px;
     }
-    .msg { max-width: 94%; padding: 10px 13px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
+    .msg-row {
+      width: 100%;
+      margin-bottom: 11px;
+    }
+    .msg-row.user { text-align: right; }
+    .msg-row.ai { text-align: left; }
+
+    .msg {
+      display: inline-block;
+      text-align: left;
+      max-width: 94%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     .msg.user {
-      align-self: flex-end;
       background: #27272e;
       color: #fafafa;
       border: 1px solid #383842;
       border-bottom-right-radius: 4px;
     }
     .msg.ai {
-      align-self: flex-start;
       background: #141418;
       color: #e4e4e7;
       border: 1px solid #25252c;
@@ -103,23 +110,23 @@
     .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #ffffff; margin: 9px 0 4px; font-size: 15px; }
     .msg.ai strong { color: #ffffff; }
     .msg.ai ul, .msg.ai ol { padding-left: 18px; margin: 6px 0; }
-    .msg.ai p { margin-bottom: 6px; }
+    .msg.ai p { margin: 0 0 6px 0; }
     .msg.ai p:last-child { margin-bottom: 0; }
-    .msg.ai pre { background: #09090b; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #27272a; }
+    .msg.ai pre { background: #09090b; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #27272a; max-width: 82vw; }
     .msg.ai code { background: #1e1e24; padding: 2px 5px; border-radius: 4px; font-size: 13px; color: #93c5fd; }
     .msg.ai pre code { background: none; padding: 0; color: #e4e4e7; }
-    .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
+    .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 82vw; }
     .msg.ai th, .msg.ai td { border: 1px solid #32323a; padding: 5px 7px; text-align: left; }
-    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; max-width: 82vw; }
     .user-img-preview { max-width: 190px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid #3f3f46; }
     .user-file-tag { display: inline-block; margin-top: 5px; background: #18181b; padding: 3px 8px; border-radius: 6px; font-size: 12px; color: #d4d4d8; }
 
     .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #27272a; display: flex; flex-wrap: wrap; gap: 6px; }
     .src-link { background: #1c1c21; color: #93c5fd; border: 1px solid #2e2e36; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
 
-    .welcome { text-align: center; margin: auto 8px; color: #a1a1aa; }
-    .welcome h2 { color: #f4f4f5; font-size: 18px; margin-bottom: 5px; }
-    .welcome p { font-size: 13px; color: #8b8b95; line-height: 1.45; }
+    .welcome { text-align: center; margin: 36px 8px; color: #a1a1aa; }
+    .welcome h2 { color: #f4f4f5; font-size: 18px; margin: 0 0 6px 0; }
+    .welcome p { font-size: 13px; color: #8b8b95; line-height: 1.45; margin: 0; }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 14px; }
     .chip {
       background: #16161b;
@@ -131,7 +138,30 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip:active { background: #27272e; }
+
+    .scroll-pad {
+      position: fixed;
+      right: 8px;
+      bottom: 126px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scroll-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(24, 24, 29, 0.92);
+      color: #f4f4f5;
+      border: 1px solid #52525b;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .bottom-dock {
       position: fixed;
@@ -172,15 +202,8 @@
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
-    .tool-btn:active { background: #2b2b33; }
     .tool-btn.listening {
       background: #dc2626; color: #fff; border-color: #f87171;
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
     textarea {
       flex: 1; min-width: 0;
@@ -195,7 +218,6 @@
       min-height: 40px;
       outline: none;
     }
-    textarea:focus { border-color: #52525b; }
     #sendBtn {
       background: #f4f4f5;
       color: #0b0b0d;
@@ -213,7 +235,6 @@
     #navSpacer {
       height: 54px;
       background: #0b0b0d;
-      transition: height 0.15s ease;
     }
     #navSpacer.collapsed { height: 0px; }
 
@@ -235,8 +256,8 @@
 </head>
 <body>
   <div id="pinGate">
-    <h2 style="color:#f4f4f5;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
-    <p style="color:#a1a1aa;font-size:14px;">Enter Study Group PIN</p>
+    <h2 style="color:#f4f4f5;margin:0 0 6px 0;">12th TNHSC + JEE AI</h2>
+    <p style="color:#a1a1aa;font-size:14px;margin:0;">Enter Study Group PIN</p>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
     <button class="btn-primary" onclick="unlockApp()">Unlock</button>
     <p id="pinErr" style="color:#f87171;font-size:13px;margin-top:8px;"></p>
@@ -244,7 +265,7 @@
 
   <header id="appHeader">
     <div class="top-row">
-      <div class="title">12th TNHSC + JEE AI</div>
+      <div class="title">12th TNHSC + JEE AI <span class="ver">v4</span></div>
       <div class="top-actions">
         <button class="btn-sm" id="liftBtn" onclick="toggleLift()">Bar: Up</button>
         <button class="btn-sm" onclick="newChat()">New</button>
@@ -271,7 +292,7 @@
   <main id="chat">
     <div class="welcome" id="welcomeBox">
       <h2>Ready to Study?</h2>
-      <p>Ask in English, Thanglish, or தமிழ் — the AI matches your language automatically. Type, speak, snap a photo, or attach a PDF.</p>
+      <p>Ask in English, Thanglish, or தமிழ் - the AI matches your language automatically. Type, speak, snap a photo, or attach a PDF.</p>
       <div class="chips">
         <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam 5M Qs</button>
         <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Qs</button>
@@ -280,6 +301,11 @@
       </div>
     </div>
   </main>
+
+  <div class="scroll-pad" id="scrollPad">
+    <button class="scroll-btn" onclick="stepScroll(-1)" aria-label="Scroll Up">▲</button>
+    <button class="scroll-btn" onclick="stepScroll(1)" aria-label="Scroll Down">▼</button>
+  </div>
 
   <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFilePick(this)" />
   <input type="file" id="fileInput" accept="image/*,.pdf,.txt" style="display:none" onchange="handleFilePick(this)" />
@@ -307,7 +333,7 @@
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
-    const SESSION_KEY = "ds_ai_chat_backup_v1";
+    const SESSION_KEY = "ds_ai_chat_backup_v4";
     let savedPin = localStorage.getItem("study_app_pin") || "";
     let liftEnabled = localStorage.getItem("study_app_lift") !== "off";
     let chatHistory = [];
@@ -320,25 +346,29 @@
       document.getElementById("pinGate").style.display = "flex";
     }
 
+    function stepScroll(dir) {
+      const delta = Math.round(window.innerHeight * 0.6) * dir;
+      window.scrollBy(0, delta);
+      document.documentElement.scrollTop += delta;
+      document.body.scrollTop += delta;
+    }
+
     function syncLayout() {
-      const hdr = document.getElementById("appHeader");
       const dock = document.getElementById("bottomDock");
       const chat = document.getElementById("chat");
-      if (hdr && dock && chat) {
-        chat.style.paddingTop = (hdr.offsetHeight + 10) + "px";
-        chat.style.paddingBottom = (dock.offsetHeight + 14) + "px";
+      const pad = document.getElementById("scrollPad");
+      if (dock && chat) {
+        chat.style.paddingBottom = (dock.offsetHeight + 24) + "px";
+      }
+      if (dock && pad) {
+        pad.style.bottom = (dock.offsetHeight + 14) + "px";
+        pad.style.display = savedMessages.length > 0 ? "flex" : "none";
       }
     }
 
     function scrollToBottom() {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-    }
-
-    function scrollToBubbleStart(el) {
-      const hdr = document.getElementById("appHeader");
-      const offset = hdr ? hdr.offsetHeight + 10 : 86;
-      const topY = el.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(0, topY), behavior: "smooth" });
+      const target = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      window.scrollTo(0, target);
     }
 
     const navSpacer = document.getElementById("navSpacer");
@@ -352,7 +382,7 @@
         navSpacer.classList.remove("collapsed");
       }
       liftBtn.textContent = liftEnabled ? "Bar: Up" : "Bar: Low";
-      setTimeout(syncLayout, 180);
+      setTimeout(syncLayout, 150);
     }
 
     function toggleLift() {
@@ -366,13 +396,6 @@
     window.addEventListener("resize", syncLayout);
     window.addEventListener("load", syncLayout);
     updateSpacer(false);
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", () => {
-        const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
-        updateSpacer(kbOpen);
-      });
-    }
 
     function syncMode() {
       const sub = document.getElementById("subject").value;
@@ -628,7 +651,8 @@
             const div = addBubble(m.text, m.who, m.fileName ? { name: m.fileName } : null, false);
             if (m.who === "ai" && Array.isArray(m.sources)) appendSources(div, m.sources);
           });
-          setTimeout(scrollToBottom, 120);
+          syncLayout();
+          setTimeout(scrollToBottom, 150);
         }
       } catch (e) {}
     }
@@ -637,6 +661,10 @@
       const wb = document.getElementById("welcomeBox");
       if (wb) wb.remove();
       const chat = document.getElementById("chat");
+
+      const row = document.createElement("div");
+      row.className = "msg-row " + who;
+
       const div = document.createElement("div");
       div.className = "msg " + who;
       if (who === "ai") {
@@ -657,7 +685,9 @@
           }
         }
       }
-      chat.appendChild(div);
+      row.appendChild(div);
+      chat.appendChild(row);
+      syncLayout();
       if (shouldScroll) scrollToBottom();
       return div;
     }
@@ -672,8 +702,9 @@
       savedMessages = [];
       try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
       clearAttachment();
-      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Ask in English, Thanglish, or தமிழ் — the AI matches your language automatically.</p></div>';
+      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Ask in English, Thanglish, or தமிழ் - the AI matches your language automatically.</p></div>';
       window.scrollTo(0, 0);
+      syncLayout();
     }
 
     async function sendMsg() {
@@ -719,7 +750,7 @@
         chatHistory.push({ role: "model", text: reply });
         savedMessages.push({ who: "ai", text: reply, sources: data.sources || [] });
         saveSession();
-        setTimeout(() => scrollToBubbleStart(loading), 80);
+        syncLayout();
       } catch (err) {
         loading.textContent = "Connection error. If Render just woke up, wait 20 seconds and send again.";
       } finally {

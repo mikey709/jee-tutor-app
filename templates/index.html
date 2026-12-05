@@ -3,216 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#0b0b0d" />
   <link rel="manifest" href="/static/manifest.json" />
-  <title>12th TNHSC + JEE AI Coach</title>
+  <title>12th TNHSC + JEE AI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { height: 100%; width: 100%; overflow: hidden; background: #090d1a; color: #f8fafc; }
-    body { display: flex; flex-direction: column; height: 100dvh; }
-
-    /* Motivational Gold & Midnight Theme */
-    header {
-      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #172554 100%);
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      flex-shrink: 0;
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: none;
+      -webkit-overflow-scrolling: touch;
+      background: #0b0b0d;
+      color: #f4f4f5;
     }
-    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
-    .title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+
+    /* Compact Pure Dark Top Bar */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #141417;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 7px 10px;
+      border-bottom: 1px solid #26262b;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
     .title {
-      font-size: 15px; font-weight: 800; letter-spacing: 0.2px;
-      background: linear-gradient(90deg, #fbbf24, #fde68a, #38bdf8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f4f4f5;
+      letter-spacing: 0.2px;
       white-space: nowrap;
     }
-    .top-actions { display: flex; gap: 6px; }
+    .top-actions { display: flex; gap: 5px; }
     .btn-sm {
-      background: rgba(255, 255, 255, 0.1); color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .btn-sm:active { transform: scale(0.96); }
-
-    .quote-bar {
-      background: rgba(251, 191, 36, 0.1);
-      border-left: 3px solid #f59e0b;
-      color: #fef3c7;
-      font-size: 11.5px;
-      padding: 5px 8px;
+      background: #202026;
+      color: #d4d4d8;
+      border: 1px solid #2f2f38;
+      padding: 3px 8px;
       border-radius: 6px;
-      margin-bottom: 8px;
-      line-height: 1.35;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .btn-sm:active { background: #2c2c34; }
 
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     select {
-      background: #0f172a; color: #f8fafc;
-      border: 1px solid #334155; border-radius: 8px;
-      padding: 7px 8px; font-size: 12.5px; font-weight: 600; width: 100%;
+      background: #1c1c21;
+      color: #f4f4f5;
+      border: 1px solid #2e2e36;
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
     }
+    select:focus { border-color: #52525b; }
 
-    .lang-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .lang-btn {
-      background: #0f172a; color: #cbd5e1;
-      border: 1px solid #334155; border-radius: 8px;
-      padding: 6px 4px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .lang-btn.active {
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      color: #090d1a; border-color: #fbbf24;
-    }
-
+    /* Native-scroll Chat Area */
     #chat {
-      flex: 1; min-height: 0; overflow-y: auto;
-      padding: 14px 12px; display: flex; flex-direction: column; gap: 12px;
-      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 45%), #090d1a;
+      min-height: 100dvh;
+      padding: 86px 12px 130px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      touch-action: pan-y;
+      background: #0b0b0d;
     }
-    .msg { max-width: 94%; padding: 11px 14px; border-radius: 15px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
+    .msg { max-width: 94%; padding: 10px 13px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; word-wrap: break-word; }
     .msg.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff; border-bottom-right-radius: 4px;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      background: #27272e;
+      color: #fafafa;
+      border: 1px solid #383842;
+      border-bottom-right-radius: 4px;
     }
     .msg.ai {
       align-self: flex-start;
-      background: #131c31; color: #e2e8f0;
-      border: 1px solid rgba(251, 191, 36, 0.22);
+      background: #141418;
+      color: #e4e4e7;
+      border: 1px solid #25252c;
       border-bottom-left-radius: 4px;
     }
-    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #fbbf24; margin: 9px 0 4px; font-size: 15px; }
-    .msg.ai strong { color: #fef08a; }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #ffffff; margin: 9px 0 4px; font-size: 15px; }
+    .msg.ai strong { color: #ffffff; }
     .msg.ai ul, .msg.ai ol { padding-left: 18px; margin: 6px 0; }
     .msg.ai p { margin-bottom: 6px; }
     .msg.ai p:last-child { margin-bottom: 0; }
-    .msg.ai pre { background: #090d1a; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #334155; }
-    .msg.ai code { background: #090d1a; padding: 2px 5px; border-radius: 4px; font-size: 13px; color: #7dd3fc; }
-    .msg.ai pre code { background: none; padding: 0; }
+    .msg.ai pre { background: #09090b; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #27272a; }
+    .msg.ai code { background: #1e1e24; padding: 2px 5px; border-radius: 4px; font-size: 13px; color: #93c5fd; }
+    .msg.ai pre code { background: none; padding: 0; color: #e4e4e7; }
     .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
-    .msg.ai th, .msg.ai td { border: 1px solid #475569; padding: 5px 7px; text-align: left; }
+    .msg.ai th, .msg.ai td { border: 1px solid #32323a; padding: 5px 7px; text-align: left; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; }
-    .user-img-preview { max-width: 190px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid rgba(255,255,255,0.25); }
-    .user-file-tag { display: inline-block; margin-top: 5px; background: rgba(0,0,0,0.28); padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .user-img-preview { max-width: 190px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid #3f3f46; }
+    .user-file-tag { display: inline-block; margin-top: 5px; background: #18181b; padding: 3px 8px; border-radius: 6px; font-size: 12px; color: #d4d4d8; }
 
-    .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; gap: 6px; }
-    .src-link { background: #090d1a; color: #7dd3fc; border: 1px solid #334155; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
+    .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #27272a; display: flex; flex-wrap: wrap; gap: 6px; }
+    .src-link { background: #1c1c21; color: #93c5fd; border: 1px solid #2e2e36; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
 
-    .welcome { text-align: center; margin: auto 8px; color: #cbd5e1; }
-    .welcome h2 { color: #fbbf24; font-size: 19px; margin-bottom: 6px; }
-    .welcome p { font-size: 13.5px; color: #94a3b8; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .welcome { text-align: center; margin: auto 8px; color: #a1a1aa; }
+    .welcome h2 { color: #f4f4f5; font-size: 18px; margin-bottom: 5px; }
+    .welcome p { font-size: 13px; color: #8b8b95; line-height: 1.45; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 14px; }
     .chip {
-      background: #131c31; border: 1px solid rgba(251, 191, 36, 0.55);
-      color: #fef3c7; padding: 8px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      background: #16161b;
+      border: 1px solid #2e2e36;
+      color: #e4e4e7;
+      padding: 7px 11px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:active { background: #27272e; }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #141417;
     }
 
-    /* Attachment Preview Bar */
     #attachBar {
       display: none; align-items: center; justify-content: space-between; gap: 8px;
-      background: #172036; border-top: 1px solid rgba(251, 191, 36, 0.3);
-      padding: 7px 12px; font-size: 12.5px; color: #fde68a; flex-shrink: 0;
+      background: #1b1b20; border-top: 1px solid #2a2a32;
+      padding: 6px 12px; font-size: 12px; color: #e4e4e7;
     }
     .attach-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
-    #attachThumb { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; display: none; border: 1px solid #fbbf24; }
+    #attachThumb { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; display: none; border: 1px solid #3f3f46; }
     #attachName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
-    .remove-attach { background: #7f1d1d; color: #fecaca; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .remove-attach { background: #3f1d1d; color: #fca5a5; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
 
-    /* Input Bar + Safe Bottom Clearance for Android 3-Button Bar */
     .input-wrap {
-      background: #111827;
-      border-top: 1px solid rgba(251, 191, 36, 0.3);
-      flex-shrink: 0;
+      background: #141417;
+      border-top: 1px solid #26262b;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .input-bar {
-      padding: 8px 8px 10px 8px;
+      padding: 7px 8px 9px 8px;
       display: flex; gap: 6px; align-items: flex-end;
     }
     .tool-btn {
-      background: #1e293b; color: #fbbf24;
-      border: 1px solid #334155; border-radius: 11px;
-      width: 40px; height: 42px; font-size: 18px;
+      background: #1e1e24;
+      color: #e4e4e7;
+      border: 1px solid #2f2f38;
+      border-radius: 10px;
+      width: 38px;
+      height: 40px;
+      font-size: 17px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
-    .tool-btn:active { transform: scale(0.94); }
+    .tool-btn:active { background: #2b2b33; }
     .tool-btn.listening {
-      background: #dc2626; color: #fff; border-color: #fca5a5;
+      background: #dc2626; color: #fff; border-color: #f87171;
       animation: pulse 1s infinite;
     }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
-      70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
     textarea {
-      flex: 1; min-width: 0; background: #090d1a; color: #fff;
-      border: 1px solid #475569; border-radius: 12px;
-      padding: 10px 11px; font-size: 14.5px; resize: none;
-      max-height: 105px; min-height: 42px; outline: none;
+      flex: 1; min-width: 0;
+      background: #0b0b0d;
+      color: #f4f4f5;
+      border: 1px solid #2e2e36;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      resize: none;
+      max-height: 100px;
+      min-height: 40px;
+      outline: none;
     }
-    textarea:focus { border-color: #fbbf24; }
+    textarea:focus { border-color: #52525b; }
     #sendBtn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #090d1a; border: none; border-radius: 11px;
-      height: 42px; padding: 0 14px; font-weight: 800; font-size: 13.5px;
-      cursor: pointer; flex-shrink: 0;
+      background: #f4f4f5;
+      color: #0b0b0d;
+      border: none;
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 13px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    #sendBtn:disabled { background: #475569; color: #cbd5e1; }
+    #sendBtn:disabled { background: #2e2e36; color: #71717a; }
 
-    /* Dedicated bottom spacer so Android 3-button nav bar NEVER covers the input box */
     #navSpacer {
       height: 54px;
-      background: #0b1120;
+      background: #0b0b0d;
       transition: height 0.15s ease;
     }
     #navSpacer.collapsed { height: 0px; }
 
     #pinGate {
-      position: fixed; inset: 0; background: #090d1a; z-index: 100;
+      position: fixed; inset: 0; background: #0b0b0d; z-index: 100;
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
     }
     #pinInput {
-      background: #131c31; color: #fff; border: 1px solid #fbbf24;
+      background: #141418; color: #fff; border: 1px solid #3f3f46;
       border-radius: 10px; padding: 12px; font-size: 20px; text-align: center;
       width: 180px; margin: 14px 0; letter-spacing: 6px;
     }
     .btn-primary {
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      color: #090d1a; border: none; width: 180px; padding: 10px;
+      background: #f4f4f5; color: #0b0b0d; border: none; width: 180px; padding: 10px;
       border-radius: 8px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div id="pinGate">
-    <h2 style="color:#fbbf24;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
-    <p style="color:#94a3b8;font-size:14px;">Enter Study Group PIN</p>
+    <h2 style="color:#f4f4f5;margin-bottom:6px;">12th TNHSC + JEE AI</h2>
+    <p style="color:#a1a1aa;font-size:14px;">Enter Study Group PIN</p>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
     <button class="btn-primary" onclick="unlockApp()">Unlock</button>
     <p id="pinErr" style="color:#f87171;font-size:13px;margin-top:8px;"></p>
   </div>
 
-  <header>
+  <header id="appHeader">
     <div class="top-row">
-      <div class="title-wrap">
-        <div class="title">12th TNHSC + JEE Coach</div>
-      </div>
+      <div class="title">12th TNHSC + JEE AI</div>
       <div class="top-actions">
-        <button class="btn-sm" id="liftBtn" onclick="toggleLift()" title="Adjust bottom space for phone buttons">Bar: Up</button>
-        <button class="btn-sm" onclick="newChat()">New Chat</button>
+        <button class="btn-sm" id="liftBtn" onclick="toggleLift()">Bar: Up</button>
+        <button class="btn-sm" onclick="newChat()">New</button>
       </div>
     </div>
-
-    <div class="quote-bar" id="quoteBar">Dream big, stay consistent — every problem solved today builds your future.</div>
-
     <div class="controls">
       <select id="subject" onchange="syncMode()">
         <option value="maths">Mathematics</option>
@@ -224,23 +261,17 @@
       </select>
       <select id="mode">
         <option value="12th TNHSC Board">12th TNHSC Board</option>
-        <option value="Public Exam & Creative Qs">Public Exam &amp; Creative Qs</option>
+        <option value="Public Exam & Creative Qs">Public Exam &amp; Creative</option>
         <option value="JEE Main Coach">JEE Main Coach</option>
         <option value="Quiz / Mock Test">Quiz / Mock Test</option>
       </select>
-    </div>
-
-    <div class="lang-row">
-      <button class="lang-btn active" id="lang-English" onclick="setLang('English')">English</button>
-      <button class="lang-btn" id="lang-Thanglish" onclick="setLang('Thanglish')">Thanglish</button>
-      <button class="lang-btn" id="lang-Tamil" onclick="setLang('Tamil')">தமிழ்</button>
     </div>
   </header>
 
   <main id="chat">
     <div class="welcome" id="welcomeBox">
-      <h2>Ready to Win Today?</h2>
-      <p>Type, speak with the Mic, snap a Camera photo of any sum, or attach a PDF. Supports English, Thanglish, and Tamil.</p>
+      <h2>Ready to Study?</h2>
+      <p>Ask in English, Thanglish, or தமிழ் — the AI matches your language automatically. Type, speak, snap a photo, or attach a PDF.</p>
       <div class="chips">
         <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam 5M Qs</button>
         <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Qs</button>
@@ -250,63 +281,66 @@
     </div>
   </main>
 
-  <div id="attachBar">
-    <div class="attach-left">
-      <img id="attachThumb" alt="preview" />
-      <span id="attachName">Attached file</span>
-    </div>
-    <button class="remove-attach" onclick="clearAttachment()">Remove</button>
-  </div>
-
-  <!-- Hidden file & camera pickers -->
   <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFilePick(this)" />
   <input type="file" id="fileInput" accept="image/*,.pdf,.txt" style="display:none" onchange="handleFilePick(this)" />
 
-  <div class="input-wrap">
-    <div class="input-bar">
-      <button class="tool-btn" onclick="document.getElementById('cameraInput').click()" title="Open Camera">📷</button>
-      <button class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Attach Photo or PDF">📎</button>
-      <button class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
-      <textarea id="question" rows="1" placeholder="Ask in English, Thanglish or தமிழ்..."></textarea>
-      <button id="sendBtn" onclick="sendMsg()">Send</button>
+  <div class="bottom-dock" id="bottomDock">
+    <div id="attachBar">
+      <div class="attach-left">
+        <img id="attachThumb" alt="preview" />
+        <span id="attachName">Attached file</span>
+      </div>
+      <button class="remove-attach" onclick="clearAttachment()">Remove</button>
     </div>
-    <div id="navSpacer"></div>
+
+    <div class="input-wrap">
+      <div class="input-bar">
+        <button class="tool-btn" onclick="document.getElementById('cameraInput').click()" title="Camera">📷</button>
+        <button class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Attach Photo or PDF">📎</button>
+        <button class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
+        <textarea id="question" rows="1" placeholder="Ask in English, Thanglish or தமிழ்..."></textarea>
+        <button id="sendBtn" onclick="sendMsg()">Send</button>
+      </div>
+      <div id="navSpacer"></div>
+    </div>
   </div>
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
+    const SESSION_KEY = "ds_ai_chat_backup_v1";
     let savedPin = localStorage.getItem("study_app_pin") || "";
-    let currentLang = localStorage.getItem("study_app_lang") || "English";
-    let liftEnabled = localStorage.getItem("study_app_lift") !== "off"; // Default ON to clear 3 Android buttons
+    let liftEnabled = localStorage.getItem("study_app_lift") !== "off";
     let chatHistory = [];
+    let savedMessages = [];
     let currentAttachment = null;
     let recognition = null;
     let isListening = false;
-
-    const QUOTES = [
-      "Small daily wins create unstoppable exam results. Keep pushing!",
-      "Don't stop when you're tired. Stop when the chapter is mastered.",
-      "Every tough Maths sum you solve today makes Public Exam & JEE feel easy.",
-      "Discipline beats luck — 1 focused hour today is worth 10 rushed hours later.",
-      "Believe in your preparation. Centum & top rank start with this single step.",
-      "Consistency is your superpower. Stay sharp, stay focused!"
-    ];
-    document.getElementById("quoteBar").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
 
     if (PIN_REQUIRED && !savedPin) {
       document.getElementById("pinGate").style.display = "flex";
     }
 
-    function setLang(lang) {
-      currentLang = lang;
-      localStorage.setItem("study_app_lang", lang);
-      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-      const btn = document.getElementById("lang-" + lang);
-      if (btn) btn.classList.add("active");
+    function syncLayout() {
+      const hdr = document.getElementById("appHeader");
+      const dock = document.getElementById("bottomDock");
+      const chat = document.getElementById("chat");
+      if (hdr && dock && chat) {
+        chat.style.paddingTop = (hdr.offsetHeight + 10) + "px";
+        chat.style.paddingBottom = (dock.offsetHeight + 14) + "px";
+      }
     }
-    setLang(currentLang);
 
-    // Fix Android 3-button bottom bar overlap + keyboard resize
+    function scrollToBottom() {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    }
+
+    function scrollToBubbleStart(el) {
+      const hdr = document.getElementById("appHeader");
+      const offset = hdr ? hdr.offsetHeight + 10 : 86;
+      const topY = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, topY), behavior: "smooth" });
+    }
+
     const navSpacer = document.getElementById("navSpacer");
     const liftBtn = document.getElementById("liftBtn");
     const questionBox = document.getElementById("question");
@@ -318,6 +352,7 @@
         navSpacer.classList.remove("collapsed");
       }
       liftBtn.textContent = liftEnabled ? "Bar: Up" : "Bar: Low";
+      setTimeout(syncLayout, 180);
     }
 
     function toggleLift() {
@@ -325,14 +360,15 @@
       localStorage.setItem("study_app_lift", liftEnabled ? "on" : "off");
       updateSpacer(false);
     }
-    updateSpacer(false);
 
     questionBox.addEventListener("focus", () => updateSpacer(true));
     questionBox.addEventListener("blur", () => setTimeout(() => updateSpacer(false), 180));
+    window.addEventListener("resize", syncLayout);
+    window.addEventListener("load", syncLayout);
+    updateSpacer(false);
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", () => {
-        document.body.style.height = window.visualViewport.height + "px";
         const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
         updateSpacer(kbOpen);
       });
@@ -366,7 +402,6 @@
       }
     }
 
-    // Inbuilt Microphone (Voice to Text)
     function toggleMic() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -379,7 +414,7 @@
         return;
       }
       recognition = new SpeechRec();
-      recognition.lang = currentLang === "Tamil" ? "ta-IN" : "en-IN";
+      recognition.lang = document.getElementById("subject").value === "tamil" ? "ta-IN" : "en-IN";
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
@@ -395,7 +430,7 @@
       };
       recognition.onerror = (event) => {
         if (event.error === "not-allowed") {
-          alert("Microphone permission denied. Allow Microphone in your phone's App Settings for this app.");
+          alert("Microphone permission denied. Allow Microphone in your phone App Settings.");
         }
       };
       recognition.onend = () => {
@@ -411,7 +446,6 @@
       }
     }
 
-    // Camera & File Attachment Handling (with auto image compression for fast mobile upload)
     function handleFilePick(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -489,12 +523,14 @@
         thumb.style.display = "none";
       }
       bar.style.display = "flex";
+      syncLayout();
     }
 
     function clearAttachment() {
       currentAttachment = null;
       document.getElementById("attachBar").style.display = "none";
       document.getElementById("attachThumb").src = "";
+      syncLayout();
     }
 
     function escapeHtml(str) {
@@ -571,7 +607,33 @@
       if (wrap.children.length) container.appendChild(wrap);
     }
 
-    function addBubble(text, who, attachObj) {
+    function saveSession() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          history: chatHistory.slice(-16),
+          messages: savedMessages.slice(-20)
+        }));
+      } catch (e) {}
+    }
+
+    function restoreSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.messages) && parsed.messages.length) {
+          chatHistory = Array.isArray(parsed.history) ? parsed.history : [];
+          savedMessages = parsed.messages;
+          savedMessages.forEach(m => {
+            const div = addBubble(m.text, m.who, m.fileName ? { name: m.fileName } : null, false);
+            if (m.who === "ai" && Array.isArray(m.sources)) appendSources(div, m.sources);
+          });
+          setTimeout(scrollToBottom, 120);
+        }
+      } catch (e) {}
+    }
+
+    function addBubble(text, who, attachObj, shouldScroll = true) {
       const wb = document.getElementById("welcomeBox");
       if (wb) wb.remove();
       const chat = document.getElementById("chat");
@@ -587,7 +649,7 @@
             img.src = attachObj.preview;
             img.className = "user-img-preview";
             div.appendChild(img);
-          } else {
+          } else if (attachObj.name) {
             const tag = document.createElement("div");
             tag.className = "user-file-tag";
             tag.textContent = "📎 " + attachObj.name;
@@ -596,7 +658,7 @@
         }
       }
       chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+      if (shouldScroll) scrollToBottom();
       return div;
     }
 
@@ -607,9 +669,11 @@
 
     function newChat() {
       chatHistory = [];
+      savedMessages = [];
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
       clearAttachment();
-      document.getElementById("quoteBar").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Fresh Study Session!</h2><p>Pick your subject, mode, and language above — then type, speak, or snap a photo of your question.</p></div>';
+      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Ask in English, Thanglish, or தமிழ் — the AI matches your language automatically.</p></div>';
+      window.scrollTo(0, 0);
     }
 
     async function sendMsg() {
@@ -620,18 +684,21 @@
 
       const subject = document.getElementById("subject").value;
       const mode = document.getElementById("mode").value;
+      const userLabel = q || "Solve/explain this attachment";
 
-      addBubble(q || "Solve/explain this attachment", "user", att);
+      addBubble(userLabel, "user", att, true);
+      savedMessages.push({ who: "user", text: userLabel, fileName: att ? att.name : null });
+      saveSession();
+
       questionBox.value = "";
       questionBox.blur();
       clearAttachment();
       btn.disabled = true;
-      const loading = addBubble("Solving step by step...", "ai");
+      const loading = addBubble("Solving step by step...", "ai", null, true);
 
       const payload = {
         subject,
         mode,
-        language: currentLang,
         question: q,
         history: chatHistory,
         pin: savedPin,
@@ -650,11 +717,13 @@
         appendSources(loading, data.sources);
         chatHistory.push({ role: "user", text: q || ("[Attached: " + att.name + "]") });
         chatHistory.push({ role: "model", text: reply });
+        savedMessages.push({ who: "ai", text: reply, sources: data.sources || [] });
+        saveSession();
+        setTimeout(() => scrollToBubbleStart(loading), 80);
       } catch (err) {
         loading.textContent = "Connection error. If Render just woke up, wait 20 seconds and send again.";
       } finally {
         btn.disabled = false;
-        document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
       }
     }
 
@@ -664,6 +733,9 @@
         sendMsg();
       }
     });
+
+    restoreSession();
+    syncLayout();
   </script>
 </body>
 </html>

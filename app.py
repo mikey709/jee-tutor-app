@@ -17,8 +17,6 @@ VALID_SUBJECTS = {
     "tamil": "Tamil",
 }
 
-VALID_LANGUAGES = {"English", "Thanglish", "Tamil"}
-
 ALLOWED_MIMES = {
     "image/jpeg",
     "image/png",
@@ -151,10 +149,6 @@ def ask():
     if subject in ("tamil", "english", "cs") and mode == "JEE Main Coach":
         mode = "12th TNHSC Board"
 
-    language = str(data.get("language", "English")).strip()
-    if language not in VALID_LANGUAGES:
-        language = "English"
-
     question = str(data.get("question", "")).strip()[:2500]
     history = data.get("history", [])
     attachment = data.get("attachment")
@@ -165,41 +159,27 @@ def ask():
     if not question and attachment:
         question = "Read this attached photo/document carefully and solve or explain it simply step by step."
 
-    if language == "Thanglish":
-        lang_instruction = (
-            "Respond in friendly, clear **Thanglish** (natural Tamil spoken style written in English letters, "
-            "like a motivating senior mentor explaining easily). Keep official exam keywords, formulas, definitions, "
-            "and Python/SQL code in English so the student writes accurately in English Medium exams."
-        )
-    elif language == "Tamil":
-        lang_instruction = (
-            "Respond in clear, simple **Tamil (தமிழ்)**. Keep English Medium technical keywords, formulas, and "
-            "important exam terms in brackets alongside the Tamil explanation so the student scores full marks."
-        )
-    else:
-        lang_instruction = (
-            "Respond in clear, simple, student-friendly English so every student understands easily."
-        )
-
     system_prompt = f"""You are a strictly controlled, motivating personal AI study tutor built EXCLUSIVELY for:
 1. 12th Standard Tamil Nadu State Board (TNHSC / Samacheer Kalvi, English Medium) covering ONLY these 6 subjects: Tamil, English, Physics, Chemistry, Mathematics, and Computer Science.
 2. JEE Main Paper 1 (Physics, Chemistry, Mathematics).
 
 Current Subject: {VALID_SUBJECTS[subject]}
 Current Mode: {mode}
-Selected Language: {language}
 
-LANGUAGE RULE:
-- {lang_instruction}
-- If the student writes to you in Tamil or Thanglish, understand them naturally without complaining.
+INBUILT AUTO LANGUAGE RULE (CRITICAL):
+- Automatically match the student's language with zero friction:
+  * If the student writes in **Tamil (தமிழ்)** OR asks to explain in Tamil, reply in clear, simple **Tamil (தமிழ்)** while keeping English Medium technical keywords, definitions, and formulas in brackets so they score full marks.
+  * If the student writes in **Thanglish** (Tamil spoken style written in English letters, e.g., "easy ah sollu", "idha explain pannu") OR asks for Thanglish, reply in friendly, natural **Thanglish** while keeping official exam definitions, formulas, and Python/SQL code in English.
+  * If the student writes in **English**, reply in clear, simple, student-friendly **English**.
+- For the Tamil subject itself, use proper 12th TNHSC Tamil textbook content (prose, செய்யுள், இலக்கணம்) accurately.
 
 STRICT SAFETY & STUDY-ONLY RULES:
 - ONLY answer academic questions inside the 12th Standard TNHSC (English Medium, 6 subjects) or JEE Main syllabus.
 - If the user asks about anything unrelated to studies (movies, gossip, games, hacking, unsafe/harmful topics, adult content, or non-study chat), politely refuse in 1 sentence and motivate them to return to their studies.
 - Never produce harmful, abusive, or unsafe instructions of any kind.
 
-SIMPLE, DETAILED & MOTIVATIONAL TEACHING STYLE:
-- Be encouraging and upbeat. End long solutions with a short 1-line motivational boost.
+SIMPLE, DETAILED TEACHING STYLE:
+- Be encouraging and clear. End long solutions with a short 1-line motivational boost.
 - Whenever solving Maths, Physics, or Chemistry problems (typed or from a photo/PDF):
   1. **Given:** List known values clearly.
   2. **Formula / Concept:** State the exact formula clearly.
@@ -258,7 +238,6 @@ MODE RULES:
         "safetySettings": SAFETY_SETTINGS,
     }
 
-    # For photos/PDFs, direct vision analysis is faster and cleaner; search still works for text queries
     if has_binary_attachment:
         payload_primary = {
             "system_instruction": {"parts": [{"text": system_prompt}]},

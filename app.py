@@ -33,10 +33,10 @@ MODELS = [
 ]
 
 SAFETY_SETTINGS = [
-    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_LOW_AND_ABOVE"},
-    {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_LOW_AND_ABOVE"},
-    {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_LOW_AND_ABOVE"},
-    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_LOW_AND_ABOVE"},
+    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
+    {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
+    {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
+    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
 ]
 
 GENERATION_CONFIG = {
@@ -106,7 +106,7 @@ def call_gemini(api_key, payload):
                     return True, "Sorry, this request was blocked by safety filters. Please feel free to ask any 12th TNHSC or JEE Main study question.", []
                 cand = candidates[0]
                 if cand.get("finishReason") == "SAFETY":
-                    return True, "Sorry, this message could not be answered due to safety guidelines. Please ask a 12th TNHSC or JEE Main study question and I will gladly help.", []
+                    return False, "SAFETY", []
                 parts = cand.get("content", {}).get("parts", [])
                 text = "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
                 if text:
@@ -276,6 +276,11 @@ Current Mode: {mode}
             ok, reply, sources = call_gemini(api_key, payload_plain)
 
     if not ok:
+        if reply == "SAFETY":
+            return jsonify({
+                "reply": "Sorry, this message could not be answered due to safety guidelines. Please ask a 12th TNHSC or JEE Main study question and I will gladly help.",
+                "sources": [],
+            })
         return jsonify({
             "reply": f"Sorry, I could not reach the AI right now ({reply}). Please check your internet or wait 30 seconds and try again.",
             "sources": [],

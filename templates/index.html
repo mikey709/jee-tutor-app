@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0b0d" />
   <link rel="manifest" href="/static/manifest.json" />
-  <title>12th TNHSC + JEE AI</title>
+  <title>DS AI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -58,6 +58,19 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    /* Slim dark-theme motivational quote strip */
+    .quote-bar {
+      background: #19191e;
+      border-left: 2.5px solid #a1a1aa;
+      color: #d4d4d8;
+      font-size: 11px;
+      font-style: italic;
+      padding: 4px 8px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      line-height: 1.35;
     }
 
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -256,7 +269,7 @@
 </head>
 <body>
   <div id="pinGate">
-    <h2 style="color:#f4f4f5;margin:0 0 6px 0;">12th TNHSC + JEE AI</h2>
+    <h2 style="color:#f4f4f5;margin:0 0 6px 0;">DS AI</h2>
     <p style="color:#a1a1aa;font-size:14px;margin:0;">Enter Study Group PIN</p>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
     <button class="btn-primary" onclick="unlockApp()">Unlock</button>
@@ -265,12 +278,13 @@
 
   <header id="appHeader">
     <div class="top-row">
-      <div class="title">12th TNHSC + JEE AI <span class="ver">v4</span></div>
+      <div class="title">DS AI <span class="ver">v5</span></div>
       <div class="top-actions">
         <button class="btn-sm" id="liftBtn" onclick="toggleLift()">Bar: Up</button>
         <button class="btn-sm" onclick="newChat()">New</button>
       </div>
     </div>
+    <div class="quote-bar" id="quoteBar">Small consistent effort every day creates extraordinary results.</div>
     <div class="controls">
       <select id="subject" onchange="syncMode()">
         <option value="maths">Mathematics</option>
@@ -292,12 +306,12 @@
   <main id="chat">
     <div class="welcome" id="welcomeBox">
       <h2>Ready to Study?</h2>
-      <p>Ask in English, Thanglish, or தமிழ் - the AI matches your language automatically. Type, speak, snap a photo, or attach a PDF.</p>
+      <p>Select your subject and mode above, then search any chapter, sum, or exam question.</p>
       <div class="chips">
-        <button class="chip" onclick="quickAsk('Give me the most repeated Government Public Exam 5-mark questions from Chapter 1 with simple step-by-step answers.')">Public Exam 5M Qs</button>
-        <button class="chip" onclick="quickAsk('Give 5 book-inside interior 1-mark and 2-mark questions from Chapter 1 with clear answers.')">Book-Inside Qs</button>
-        <button class="chip" onclick="quickAsk('Create 2 new compulsory creative 3-mark sums from Chapter 1 and solve them simply step by step.')">Creative Sums</button>
-        <button class="chip" onclick="quickAsk('Teach Chapter 1 from basics to exam level in simple, easy steps.')">Teach Chapter 1</button>
+        <button class="chip" onclick="quickAsk('Give me ALL important repeated Government Public Exam 5-mark questions from Unit 1 with complete step-by-step answers.')">All Unit 1 5M Qs</button>
+        <button class="chip" onclick="quickAsk('Give ALL important book-inside interior 1-mark and 2-mark questions from Unit 1 with detailed answers.')">All Book-Inside Qs</button>
+        <button class="chip" onclick="quickAsk('Create 4 new compulsory creative 3-mark sums from Unit 1 and solve all of them in detail step by step.')">Creative Sums</button>
+        <button class="chip" onclick="quickAsk('Teach Unit 1 completely from basics to exam level in simple, detailed steps.')">Teach Unit 1</button>
       </div>
     </div>
   </main>
@@ -324,7 +338,7 @@
         <button class="tool-btn" onclick="document.getElementById('cameraInput').click()" title="Camera">📷</button>
         <button class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Attach Photo or PDF">📎</button>
         <button class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
-        <textarea id="question" rows="1" placeholder="Ask in English, Thanglish or தமிழ்..."></textarea>
+        <textarea id="question" rows="1" placeholder="Search here..."></textarea>
         <button id="sendBtn" onclick="sendMsg()">Send</button>
       </div>
       <div id="navSpacer"></div>
@@ -333,14 +347,31 @@
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
-    const SESSION_KEY = "ds_ai_chat_backup_v4";
-    let savedPin = localStorage.getItem("study_app_pin") || "";
+    const SESSION_KEY = "ds_ai_chat_backup_v5";
+    localStorage.removeItem("study_app_pin");
+    let savedPin = "";
     let liftEnabled = localStorage.getItem("study_app_lift") !== "off";
     let chatHistory = [];
     let savedMessages = [];
     let currentAttachment = null;
     let recognition = null;
     let isListening = false;
+
+    const QUOTES = [
+      "Small consistent effort every day creates extraordinary results.",
+      "Discipline today builds the future you dream about tomorrow.",
+      "Every tough problem you solve now makes the exam hall feel calm.",
+      "Stay quiet, work hard, and let your marks speak for you.",
+      "Focus on progress, not perfection — one mastered chapter at a time.",
+      "Your morning discipline is your greatest competitive advantage.",
+      "Never stop learning because life never stops testing."
+    ];
+
+    function setRandomQuote() {
+      const qEl = document.getElementById("quoteBar");
+      if (qEl) qEl.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    }
+    setRandomQuote();
 
     if (PIN_REQUIRED && !savedPin) {
       document.getElementById("pinGate").style.display = "flex";
@@ -418,7 +449,6 @@
       const data = await res.json();
       if (data.ok) {
         savedPin = pin;
-        localStorage.setItem("study_app_pin", pin);
         document.getElementById("pinGate").style.display = "none";
       } else {
         document.getElementById("pinErr").textContent = "Wrong PIN. Try again.";
@@ -459,7 +489,7 @@
       recognition.onend = () => {
         isListening = false;
         micBtn.classList.remove("listening");
-        questionBox.placeholder = "Ask in English, Thanglish or தமிழ்...";
+        questionBox.placeholder = "Search here...";
       };
       try {
         recognition.start();
@@ -702,7 +732,8 @@
       savedMessages = [];
       try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
       clearAttachment();
-      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Ask in English, Thanglish, or தமிழ் - the AI matches your language automatically.</p></div>';
+      setRandomQuote();
+      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Select your subject and mode above, then search any chapter, sum, or exam question.</p></div>';
       window.scrollTo(0, 0);
       syncLayout();
     }
@@ -725,7 +756,7 @@
       questionBox.blur();
       clearAttachment();
       btn.disabled = true;
-      const loading = addBubble("Solving step by step...", "ai", null, true);
+      const loading = addBubble("Preparing a complete, detailed answer...", "ai", null, true);
 
       const payload = {
         subject,
@@ -743,7 +774,7 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        const reply = data.reply || "No reply received.";
+        const reply = data.reply || "Sorry, no reply was received.";
         loading.innerHTML = renderSafeMd(reply);
         appendSources(loading, data.sources);
         chatHistory.push({ role: "user", text: q || ("[Attached: " + att.name + "]") });
@@ -752,7 +783,7 @@
         saveSession();
         syncLayout();
       } catch (err) {
-        loading.textContent = "Connection error. If Render just woke up, wait 20 seconds and send again.";
+        loading.textContent = "Sorry, a connection error occurred. If the server just woke up, please wait 20 seconds and try again.";
       } finally {
         btn.disabled = false;
       }

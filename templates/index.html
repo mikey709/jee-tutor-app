@@ -13,7 +13,6 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
-    /* Pure unmodified document scrolling for maximum Android WebView compatibility */
     html, body {
       margin: 0;
       padding: 0;
@@ -37,30 +36,25 @@
       gap: 6px;
     }
     .title {
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: #f4f4f5;
+      letter-spacing: 0.3px;
       white-space: nowrap;
-    }
-    .ver {
-      font-size: 10px;
-      color: #4ade80;
-      font-weight: 700;
-      margin-left: 4px;
     }
     .top-actions { display: flex; gap: 5px; }
     .btn-sm {
       background: #202026;
       color: #d4d4d8;
       border: 1px solid #2f2f38;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-sm:active { background: #2e2e36; }
 
-    /* Slim dark-theme motivational quote strip */
     .quote-bar {
       background: #19191e;
       border-left: 2.5px solid #a1a1aa;
@@ -86,9 +80,8 @@
       outline: none;
     }
 
-    /* Normal block container - zero overflow traps */
     #chat {
-      padding: 12px 12px 160px 12px;
+      padding: 12px 12px 175px 12px;
     }
     .msg-row {
       width: 100%;
@@ -120,24 +113,35 @@
       border: 1px solid #25252c;
       border-bottom-left-radius: 4px;
     }
-    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #ffffff; margin: 9px 0 4px; font-size: 15px; }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3 { color: #ffffff; margin: 10px 0 5px; font-size: 15.5px; }
     .msg.ai strong { color: #ffffff; }
     .msg.ai ul, .msg.ai ol { padding-left: 18px; margin: 6px 0; }
-    .msg.ai p { margin: 0 0 6px 0; }
+    .msg.ai li { margin-bottom: 4px; }
+    .msg.ai p { margin: 0 0 7px 0; }
     .msg.ai p:last-child { margin-bottom: 0; }
+    .msg.ai blockquote {
+      border-left: 3px solid #71717a;
+      padding-left: 10px;
+      margin: 7px 0;
+      color: #d4d4d8;
+      font-style: italic;
+    }
     .msg.ai pre { background: #09090b; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 6px 0; font-size: 12.5px; border: 1px solid #27272a; max-width: 82vw; }
     .msg.ai code { background: #1e1e24; padding: 2px 5px; border-radius: 4px; font-size: 13px; color: #93c5fd; }
     .msg.ai pre code { background: none; padding: 0; color: #e4e4e7; }
-    .msg.ai table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 82vw; }
+    .msg.ai table { border-collapse: collapse; width: 100%; margin: 7px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 82vw; }
     .msg.ai th, .msg.ai td { border: 1px solid #32323a; padding: 5px 7px; text-align: left; }
+    .msg.ai th { background: #1c1c21; color: #ffffff; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; max-width: 82vw; }
-    .user-img-preview { max-width: 190px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid #3f3f46; }
-    .user-file-tag { display: inline-block; margin-top: 5px; background: #18181b; padding: 3px 8px; border-radius: 6px; font-size: 12px; color: #d4d4d8; }
+
+    .user-attachments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .user-img-preview { max-width: 140px; max-height: 140px; object-fit: cover; border-radius: 9px; border: 1px solid #3f3f46; }
+    .user-file-tag { display: inline-block; background: #18181b; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #d4d4d8; border: 1px solid #32323a; }
 
     .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #27272a; display: flex; flex-wrap: wrap; gap: 6px; }
     .src-link { background: #1c1c21; color: #93c5fd; border: 1px solid #2e2e36; text-decoration: none; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; }
 
-    .welcome { text-align: center; margin: 36px 8px; color: #a1a1aa; }
+    .welcome { text-align: center; margin: 28px 8px; color: #a1a1aa; }
     .welcome h2 { color: #f4f4f5; font-size: 18px; margin: 0 0 6px 0; }
     .welcome p { font-size: 13px; color: #8b8b95; line-height: 1.45; margin: 0; }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 14px; }
@@ -151,24 +155,40 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .resume-btn {
+      background: #202028;
+      border: 1px solid #52525b;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+      display: inline-block;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .scroll-pad {
       position: fixed;
       right: 8px;
-      bottom: 126px;
+      bottom: 130px;
       z-index: 25;
       display: none;
       flex-direction: column;
       gap: 6px;
     }
     .scroll-btn {
-      width: 36px;
-      height: 36px;
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       background: rgba(24, 24, 29, 0.92);
       color: #f4f4f5;
       border: 1px solid #52525b;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -181,19 +201,108 @@
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 30;
+      z-index: 35;
       background: #141417;
     }
 
+    /* Multi-file attachment strip */
     #attachBar {
-      display: none; align-items: center; justify-content: space-between; gap: 8px;
-      background: #1b1b20; border-top: 1px solid #2a2a32;
-      padding: 6px 12px; font-size: 12px; color: #e4e4e7;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #19191f;
+      border-top: 1px solid #2a2a32;
+      padding: 7px 10px;
     }
-    .attach-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
-    #attachThumb { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; display: none; border: 1px solid #3f3f46; }
-    #attachName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
-    .remove-attach { background: #3f1d1d; color: #fca5a5; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .attach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #a1a1aa;
+    }
+    .attach-list {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .attach-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #23232b;
+      border: 1px solid #383842;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      color: #f4f4f5;
+      flex-shrink: 0;
+      max-width: 190px;
+    }
+    .attach-item img {
+      width: 26px;
+      height: 26px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .attach-item span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .attach-del {
+      background: #3f1d1d;
+      color: #fca5a5;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 18px;
+      text-align: center;
+    }
+    .clear-all-btn {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Camera Option Popup */
+    #camMenu {
+      display: none;
+      position: fixed;
+      left: 10px;
+      bottom: 115px;
+      z-index: 45;
+      background: #1c1c22;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      flex-direction: column;
+      gap: 5px;
+      min-width: 195px;
+    }
+    .cam-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #25252d;
+      color: #f4f4f5;
+      border: 1px solid #34343e;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     .input-wrap {
       background: #141417;
@@ -202,41 +311,62 @@
     }
     .input-bar {
       padding: 7px 8px 9px 8px;
-      display: flex; gap: 6px; align-items: flex-end;
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
     }
     .tool-btn {
       background: #1e1e24;
       color: #e4e4e7;
       border: 1px solid #2f2f38;
       border-radius: 10px;
-      width: 38px;
-      height: 40px;
+      width: 39px;
+      height: 41px;
       font-size: 17px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
+    .tool-btn:active { background: #2e2e38; }
     .tool-btn.listening {
-      background: #dc2626; color: #fff; border-color: #f87171;
+      background: #dc2626;
+      color: #fff;
+      border-color: #f87171;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
     textarea {
-      flex: 1; min-width: 0;
+      flex: 1;
+      min-width: 0;
       background: #0b0b0d;
       color: #f4f4f5;
       border: 1px solid #2e2e36;
       border-radius: 10px;
       padding: 9px 10px;
       font-size: 14px;
+      line-height: 1.35;
       resize: none;
-      max-height: 100px;
-      min-height: 40px;
+      max-height: 110px;
+      min-height: 41px;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
+    textarea:focus { border-color: #71717a; }
     #sendBtn {
       background: #f4f4f5;
       color: #0b0b0d;
       border: none;
       border-radius: 10px;
-      height: 40px;
+      height: 41px;
       padding: 0 13px;
       font-weight: 800;
       font-size: 13px;
@@ -251,35 +381,148 @@
     }
     #navSpacer.collapsed { height: 0px; }
 
-    #pinGate {
-      position: fixed; inset: 0; background: #0b0b0d; z-index: 100;
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+    /* Offscreen native file inputs (works in Android WebView unlike display:none) */
+    .offscreen-input {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
     }
+
+    /* Modals: PIN Gate, Chat History, Live Camera */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.94);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-card {
+      background: #141418;
+      border: 1px solid #2e2e36;
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-top h3 { font-size: 16px; color: #f4f4f5; }
+    .hist-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hist-item {
+      background: #1c1c22;
+      border: 1px solid #2e2e38;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hist-info { flex: 1; min-width: 0; cursor: pointer; }
+    .hist-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f4f4f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-meta { font-size: 11px; color: #a1a1aa; margin-top: 3px; }
+    .hist-del {
+      background: #3f1d1d;
+      color: #fca5a5;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #camVideo {
+      width: 100%;
+      max-height: 55vh;
+      background: #000;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .cam-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
     #pinInput {
       background: #141418; color: #fff; border: 1px solid #3f3f46;
       border-radius: 10px; padding: 12px; font-size: 20px; text-align: center;
       width: 180px; margin: 14px 0; letter-spacing: 6px;
     }
     .btn-primary {
-      background: #f4f4f5; color: #0b0b0d; border: none; width: 180px; padding: 10px;
+      background: #f4f4f5; color: #0b0b0d; border: none; padding: 10px 18px;
       border-radius: 8px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div id="pinGate">
+  <!-- PIN Lock Screen -->
+  <div class="overlay-modal" id="pinGate" style="text-align:center;">
     <h2 style="color:#f4f4f5;margin:0 0 6px 0;">DS AI</h2>
     <p style="color:#a1a1aa;font-size:14px;margin:0;">Enter Study Group PIN</p>
     <input id="pinInput" type="password" inputmode="numeric" placeholder="****" />
-    <button class="btn-primary" onclick="unlockApp()">Unlock</button>
+    <button class="btn-primary" style="width:180px;" onclick="unlockApp()">Unlock</button>
     <p id="pinErr" style="color:#f87171;font-size:13px;margin-top:8px;"></p>
+  </div>
+
+  <!-- Chat History Modal -->
+  <div class="overlay-modal" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Saved Chats</h3>
+        <button class="btn-sm" onclick="closeHistoryModal()">Close</button>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </div>
+
+  <!-- Live WebRTC Camera Modal -->
+  <div class="overlay-modal" id="liveCamModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Take Question Photo</h3>
+        <button class="btn-sm" onclick="closeLiveCam()">Close</button>
+      </div>
+      <video id="camVideo" autoplay playsinline></video>
+      <div class="cam-actions">
+        <button class="btn-primary" onclick="captureLivePhoto()">Capture Photo</button>
+      </div>
+    </div>
   </div>
 
   <header id="appHeader">
     <div class="top-row">
-      <div class="title">DS AI <span class="ver">v5</span></div>
+      <div class="title">DS AI</div>
       <div class="top-actions">
+        <button class="btn-sm" onclick="openHistoryModal()">History</button>
         <button class="btn-sm" id="liftBtn" onclick="toggleLift()">Bar: Up</button>
         <button class="btn-sm" onclick="newChat()">New</button>
       </div>
@@ -303,43 +546,39 @@
     </div>
   </header>
 
-  <main id="chat">
-    <div class="welcome" id="welcomeBox">
-      <h2>Ready to Study?</h2>
-      <p>Select your subject and mode above, then search any chapter, sum, or exam question.</p>
-      <div class="chips">
-        <button class="chip" onclick="quickAsk('Give me ALL important repeated Government Public Exam 5-mark questions from Unit 1 with complete step-by-step answers.')">All Unit 1 5M Qs</button>
-        <button class="chip" onclick="quickAsk('Give ALL important book-inside interior 1-mark and 2-mark questions from Unit 1 with detailed answers.')">All Book-Inside Qs</button>
-        <button class="chip" onclick="quickAsk('Create 4 new compulsory creative 3-mark sums from Unit 1 and solve all of them in detail step by step.')">Creative Sums</button>
-        <button class="chip" onclick="quickAsk('Teach Unit 1 completely from basics to exam level in simple, detailed steps.')">Teach Unit 1</button>
-      </div>
-    </div>
-  </main>
+  <main id="chat"></main>
 
   <div class="scroll-pad" id="scrollPad">
     <button class="scroll-btn" onclick="stepScroll(-1)" aria-label="Scroll Up">▲</button>
     <button class="scroll-btn" onclick="stepScroll(1)" aria-label="Scroll Down">▼</button>
   </div>
 
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFilePick(this)" />
-  <input type="file" id="fileInput" accept="image/*,.pdf,.txt" style="display:none" onchange="handleFilePick(this)" />
+  <!-- Camera Choice Popup -->
+  <div id="camMenu">
+    <button class="cam-opt" onclick="openLiveCam()">📸 Live Camera (In-App)</button>
+    <label for="cameraInput" class="cam-opt" onclick="hideCamMenu()">🖼️ Phone Camera / Gallery</label>
+  </div>
+
+  <!-- Offscreen Inputs triggered directly by labels -->
+  <input type="file" id="cameraInput" class="offscreen-input" accept="image/*" capture="environment" onchange="handleFilesPick(this)" />
+  <input type="file" id="fileInput" class="offscreen-input" accept="*/*" multiple onchange="handleFilesPick(this)" />
 
   <div class="bottom-dock" id="bottomDock">
     <div id="attachBar">
-      <div class="attach-left">
-        <img id="attachThumb" alt="preview" />
-        <span id="attachName">Attached file</span>
+      <div class="attach-header">
+        <span id="attachCount">1 file attached</span>
+        <button class="clear-all-btn" onclick="clearAllAttachments()">Clear all</button>
       </div>
-      <button class="remove-attach" onclick="clearAttachment()">Remove</button>
+      <div class="attach-list" id="attachList"></div>
     </div>
 
     <div class="input-wrap">
       <div class="input-bar">
-        <button class="tool-btn" onclick="document.getElementById('cameraInput').click()" title="Camera">📷</button>
-        <button class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Attach Photo or PDF">📎</button>
-        <button class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
+        <button type="button" class="tool-btn" onclick="toggleCamMenu()" title="Camera">📷</button>
+        <label for="fileInput" class="tool-btn" title="Attach 1 or More Files">📎</label>
+        <button type="button" class="tool-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
         <textarea id="question" rows="1" placeholder="Search here..."></textarea>
-        <button id="sendBtn" onclick="sendMsg()">Send</button>
+        <button type="button" id="sendBtn" onclick="sendMsg()">Send</button>
       </div>
       <div id="navSpacer"></div>
     </div>
@@ -347,22 +586,28 @@
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
-    const SESSION_KEY = "ds_ai_chat_backup_v5";
+    const CONV_STORAGE_KEY = "ds_ai_saved_conversations_v1";
     localStorage.removeItem("study_app_pin");
+
     let savedPin = "";
     let liftEnabled = localStorage.getItem("study_app_lift") !== "off";
+    let currentConvId = null;
     let chatHistory = [];
     let savedMessages = [];
-    let currentAttachment = null;
+    let currentAttachments = [];
     let recognition = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
     let isListening = false;
+    let micTimer = null;
+    let camStream = null;
 
     const QUOTES = [
       "Small consistent effort every day creates extraordinary results.",
       "Discipline today builds the future you dream about tomorrow.",
       "Every tough problem you solve now makes the exam hall feel calm.",
       "Stay quiet, work hard, and let your marks speak for you.",
-      "Focus on progress, not perfection — one mastered chapter at a time.",
+      "Focus on progress, not perfection - one mastered chapter at a time.",
       "Your morning discipline is your greatest competitive advantage.",
       "Never stop learning because life never stops testing."
     ];
@@ -377,6 +622,133 @@
       document.getElementById("pinGate").style.display = "flex";
     }
 
+    /* Persistent Conversations Storage */
+    function loadAllConversations() {
+      try {
+        const raw = localStorage.getItem(CONV_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAllConversations(list) {
+      try {
+        localStorage.setItem(CONV_STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
+      } catch (e) {}
+    }
+
+    function persistCurrentConversation() {
+      if (!savedMessages.length) return;
+      if (!currentConvId) {
+        currentConvId = "conv_" + Date.now();
+      }
+      const firstUser = savedMessages.find(m => m.who === "user");
+      const title = firstUser ? firstUser.text.slice(0, 52) : "Study Session";
+      const subject = document.getElementById("subject").value;
+      const mode = document.getElementById("mode").value;
+
+      let list = loadAllConversations().filter(c => c.id !== currentConvId);
+      list.unshift({
+        id: currentConvId,
+        title: title,
+        subject: subject,
+        mode: mode,
+        updatedAt: Date.now(),
+        history: chatHistory.slice(-20),
+        messages: savedMessages.slice(-30)
+      });
+      saveAllConversations(list);
+    }
+
+    function openConversationById(id) {
+      const list = loadAllConversations();
+      const conv = list.find(c => c.id === id);
+      if (!conv) return false;
+
+      currentConvId = conv.id;
+      chatHistory = Array.isArray(conv.history) ? conv.history : [];
+      savedMessages = Array.isArray(conv.messages) ? conv.messages : [];
+      if (conv.subject) document.getElementById("subject").value = conv.subject;
+      if (conv.mode) document.getElementById("mode").value = conv.mode;
+      syncMode();
+
+      const chat = document.getElementById("chat");
+      chat.innerHTML = "";
+      savedMessages.forEach(m => {
+        const fakeAtts = Array.isArray(m.fileNames) ? m.fileNames.map(n => ({ name: n })) : [];
+        const div = addBubble(m.text, m.who, fakeAtts, false);
+        if (m.who === "ai" && Array.isArray(m.sources)) appendSources(div, m.sources);
+      });
+      syncLayout();
+      setTimeout(scrollToBottom, 120);
+      return true;
+    }
+
+    function resumeLastConversation() {
+      const list = loadAllConversations();
+      if (list.length > 0) {
+        openConversationById(list[0].id);
+      }
+    }
+
+    function openHistoryModal() {
+      const modal = document.getElementById("historyModal");
+      const box = document.getElementById("histList");
+      const list = loadAllConversations();
+      if (!list.length) {
+        box.innerHTML = '<p style="color:#a1a1aa;font-size:13px;text-align:center;padding:18px 0;">No saved chats yet. Start asking a question and it will save automatically.</p>';
+      } else {
+        const subNames = { maths: "Maths", physics: "Physics", chemistry: "Chemistry", cs: "CS", english: "English", tamil: "Tamil" };
+        box.innerHTML = "";
+        list.forEach(c => {
+          const item = document.createElement("div");
+          item.className = "hist-item";
+
+          const info = document.createElement("div");
+          info.className = "hist-info";
+          info.onclick = () => {
+            openConversationById(c.id);
+            closeHistoryModal();
+          };
+
+          const t = document.createElement("div");
+          t.className = "hist-title";
+          t.textContent = c.title || "Study Chat";
+
+          const meta = document.createElement("div");
+          meta.className = "hist-meta";
+          const dt = new Date(c.updatedAt || Date.now()).toLocaleDateString();
+          meta.textContent = `${subNames[c.subject] || "Study"} • ${c.mode || ""} • ${dt}`;
+
+          info.appendChild(t);
+          info.appendChild(meta);
+
+          const del = document.createElement("button");
+          del.className = "hist-del";
+          del.textContent = "Delete";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            const updated = loadAllConversations().filter(x => x.id !== c.id);
+            saveAllConversations(updated);
+            if (currentConvId === c.id) newChat();
+            openHistoryModal();
+          };
+
+          item.appendChild(info);
+          item.appendChild(del);
+          box.appendChild(item);
+        });
+      }
+      modal.style.display = "flex";
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("historyModal").style.display = "none";
+    }
+
+    /* Layout & Scrolling */
     function stepScroll(dir) {
       const delta = Math.round(window.innerHeight * 0.6) * dir;
       window.scrollBy(0, delta);
@@ -388,12 +760,16 @@
       const dock = document.getElementById("bottomDock");
       const chat = document.getElementById("chat");
       const pad = document.getElementById("scrollPad");
+      const camMenu = document.getElementById("camMenu");
       if (dock && chat) {
-        chat.style.paddingBottom = (dock.offsetHeight + 24) + "px";
+        chat.style.paddingBottom = (dock.offsetHeight + 26) + "px";
       }
       if (dock && pad) {
         pad.style.bottom = (dock.offsetHeight + 14) + "px";
         pad.style.display = savedMessages.length > 0 ? "flex" : "none";
+      }
+      if (dock && camMenu) {
+        camMenu.style.bottom = (dock.offsetHeight + 8) + "px";
       }
     }
 
@@ -422,6 +798,11 @@
       updateSpacer(false);
     }
 
+    questionBox.addEventListener("input", () => {
+      questionBox.style.height = "auto";
+      questionBox.style.height = Math.min(questionBox.scrollHeight, 110) + "px";
+      syncLayout();
+    });
     questionBox.addEventListener("focus", () => updateSpacer(true));
     questionBox.addEventListener("blur", () => setTimeout(() => updateSpacer(false), 180));
     window.addEventListener("resize", syncLayout);
@@ -455,85 +836,213 @@
       }
     }
 
-    function toggleMic() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Built-in mic is blocked inside this app container. Tip: Tap the mic icon on your phone keyboard, or open your Render link in Chrome.");
-        return;
-      }
-      const micBtn = document.getElementById("micBtn");
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.lang = document.getElementById("subject").value === "tamil" ? "ta-IN" : "en-IN";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+    /* Camera Popup + Live WebRTC Camera */
+    function toggleCamMenu() {
+      const m = document.getElementById("camMenu");
+      syncLayout();
+      m.style.display = m.style.display === "flex" ? "none" : "flex";
+    }
+    function hideCamMenu() {
+      document.getElementById("camMenu").style.display = "none";
+    }
 
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add("listening");
-        questionBox.placeholder = "Listening... speak now";
-      };
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        questionBox.value = (questionBox.value ? questionBox.value + " " : "") + transcript;
-        questionBox.focus();
-      };
-      recognition.onerror = (event) => {
-        if (event.error === "not-allowed") {
-          alert("Microphone permission denied. Allow Microphone in your phone App Settings.");
-        }
-      };
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        questionBox.placeholder = "Search here...";
-      };
+    async function openLiveCam() {
+      hideCamMenu();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Live camera is not available in this container. Please use 'Phone Camera / Gallery' or the Attach (📎) button.");
+        return;
+      }
       try {
-        recognition.start();
-      } catch (e) {
-        isListening = false;
-        micBtn.classList.remove("listening");
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        const video = document.getElementById("camVideo");
+        video.srcObject = camStream;
+        document.getElementById("liveCamModal").style.display = "flex";
+      } catch (err) {
+        alert("Camera permission denied. Please allow Camera in your phone App Settings, or pick a photo using 📎.");
       }
     }
 
-    function handleFilePick(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
+    function closeLiveCam() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById("camVideo").srcObject = null;
+      document.getElementById("liveCamModal").style.display = "none";
+    }
 
-      const isImage = file.type.startsWith("image/");
-      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-      const isTxt = file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt");
+    function captureLivePhoto() {
+      const video = document.getElementById("camVideo");
+      if (!video || !video.videoWidth) return;
+      const maxDim = 1280;
+      let w = video.videoWidth, h = video.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(video, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      addAttachmentItem({
+        name: "camera-" + (currentAttachments.length + 1) + ".jpg",
+        mime_type: "image/jpeg",
+        data: dataUrl.split(",")[1],
+        preview: dataUrl
+      });
+      closeLiveCam();
+    }
 
-      if (!isImage && !isPdf && !isTxt) {
-        alert("Please select a photo (JPG/PNG), PDF, or TXT file.");
-        input.value = "";
+    /* Microphone: SpeechRecognition with automatic Voice-Note Recording Fallback */
+    function stopMicUI() {
+      isListening = false;
+      clearInterval(micTimer);
+      document.getElementById("micBtn").classList.remove("listening");
+      questionBox.placeholder = "Search here...";
+    }
+
+    async function toggleMic() {
+      if (isListening) {
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          try { mediaRecorder.stop(); } catch (e) {}
+        }
+        stopMicUI();
         return;
       }
 
-      if (!isImage && file.size > 6 * 1024 * 1024) {
-        alert("File is too large (max 6 MB). Try a smaller PDF or take a photo of the page.");
-        input.value = "";
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = document.getElementById("subject").value === "tamil" ? "ta-IN" : "en-IN";
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => {
+            isListening = true;
+            document.getElementById("micBtn").classList.add("listening");
+            questionBox.placeholder = "Listening... tap mic to stop";
+          };
+          recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            questionBox.value = (questionBox.value ? questionBox.value + " " : "") + transcript;
+            questionBox.focus();
+          };
+          recognition.onerror = () => {
+            stopMicUI();
+            startAudioRecordingFallback();
+          };
+          recognition.onend = () => stopMicUI();
+          recognition.start();
+          return;
+        } catch (e) {
+          stopMicUI();
+        }
+      }
+      startAudioRecordingFallback();
+    }
+
+    async function startAudioRecordingFallback() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        alert("Microphone is blocked in this app container. Tip: Tap the mic icon on your phone keyboard, or allow Microphone permission in App Settings.");
         return;
       }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(stream, { mimeType });
 
-      if (isImage) {
-        compressImage(file, (b64, dataUrl) => {
-          currentAttachment = { name: file.name || "camera-photo.jpg", mime_type: "image/jpeg", data: b64, preview: dataUrl };
-          showAttachmentBar();
-        });
-      } else {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result;
-          const b64 = dataUrl.split(",")[1];
-          const mime = isPdf ? "application/pdf" : "text/plain";
-          currentAttachment = { name: file.name, mime_type: mime, data: b64, preview: null };
-          showAttachmentBar();
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
         };
-        reader.readAsDataURL(file);
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mimeType });
+          const reader = new FileReader();
+          reader.onload = () => {
+            const b64 = reader.result.split(",")[1];
+            const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+            addAttachmentItem({
+              name: "voice-question." + ext,
+              mime_type: mimeType,
+              data: b64,
+              preview: null
+            });
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        isListening = true;
+        let secs = 0;
+        document.getElementById("micBtn").classList.add("listening");
+        questionBox.placeholder = "Recording voice 0s... tap mic when done";
+        micTimer = setInterval(() => {
+          secs += 1;
+          questionBox.placeholder = `Recording voice ${secs}s... tap mic when done`;
+          if (secs >= 45 && mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            stopMicUI();
+          }
+        }, 1000);
+      } catch (err) {
+        stopMicUI();
+        alert("Microphone permission denied. Please allow Microphone in your phone App Settings, or use the mic on your keyboard.");
+      }
+    }
+
+    /* Multi-File Attachment Handling */
+    function handleFilesPick(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        if (currentAttachments.length >= 5) {
+          alert("You can attach up to 5 files at once.");
+          break;
+        }
+        const nameLower = (file.name || "").toLowerCase();
+        const isImage = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/.test(nameLower);
+        const isPdf = file.type === "application/pdf" || nameLower.endsWith(".pdf");
+        const isTxt = file.type === "text/plain" || nameLower.endsWith(".txt");
+
+        if (!isImage && !isPdf && !isTxt) {
+          alert(`Skipped '${file.name}': Please select photos (JPG/PNG), PDF, or TXT files.`);
+          continue;
+        }
+        if (!isImage && file.size > 7 * 1024 * 1024) {
+          alert(`Skipped '${file.name}': Max 7 MB per PDF.`);
+          continue;
+        }
+
+        if (isImage) {
+          compressImage(file, (b64, dataUrl) => {
+            addAttachmentItem({
+              name: file.name || "photo.jpg",
+              mime_type: "image/jpeg",
+              data: b64,
+              preview: dataUrl
+            });
+          });
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const b64 = reader.result.split(",")[1];
+            addAttachmentItem({
+              name: file.name,
+              mime_type: isPdf ? "application/pdf" : "text/plain",
+              data: b64,
+              preview: null
+            });
+          };
+          reader.readAsDataURL(file);
+        }
       }
       input.value = "";
     }
@@ -543,16 +1052,17 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 1400;
+          const maxDim = 1280;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
             else { w = Math.round(w * maxDim / h); h = maxDim; }
           }
           const canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
+          canvas.width = w;
+          canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
           callback(dataUrl.split(",")[1], dataUrl);
         };
         img.onerror = () => {
@@ -564,28 +1074,59 @@
       reader.readAsDataURL(file);
     }
 
-    function showAttachmentBar() {
+    function addAttachmentItem(item) {
+      if (currentAttachments.length >= 5) return;
+      item.id = "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      currentAttachments.push(item);
+      renderAttachmentBar();
+    }
+
+    function removeAttachmentById(id) {
+      currentAttachments = currentAttachments.filter(a => a.id !== id);
+      renderAttachmentBar();
+    }
+
+    function clearAllAttachments() {
+      currentAttachments = [];
+      renderAttachmentBar();
+    }
+
+    function renderAttachmentBar() {
       const bar = document.getElementById("attachBar");
-      const thumb = document.getElementById("attachThumb");
-      const nameEl = document.getElementById("attachName");
-      nameEl.textContent = currentAttachment.name;
-      if (currentAttachment.preview) {
-        thumb.src = currentAttachment.preview;
-        thumb.style.display = "block";
-      } else {
-        thumb.style.display = "none";
+      const list = document.getElementById("attachList");
+      const count = document.getElementById("attachCount");
+      if (!currentAttachments.length) {
+        bar.style.display = "none";
+        list.innerHTML = "";
+        syncLayout();
+        return;
       }
+      count.textContent = `${currentAttachments.length} file${currentAttachments.length > 1 ? "s" : ""} attached`;
+      list.innerHTML = "";
+      currentAttachments.forEach(att => {
+        const chip = document.createElement("div");
+        chip.className = "attach-item";
+        if (att.preview) {
+          const img = document.createElement("img");
+          img.src = att.preview;
+          chip.appendChild(img);
+        }
+        const label = document.createElement("span");
+        label.textContent = att.name;
+        const del = document.createElement("button");
+        del.className = "attach-del";
+        del.textContent = "×";
+        del.onclick = () => removeAttachmentById(att.id);
+
+        chip.appendChild(label);
+        chip.appendChild(del);
+        list.appendChild(chip);
+      });
       bar.style.display = "flex";
       syncLayout();
     }
 
-    function clearAttachment() {
-      currentAttachment = null;
-      document.getElementById("attachBar").style.display = "none";
-      document.getElementById("attachThumb").src = "";
-      syncLayout();
-    }
-
+    /* Markdown + KaTeX Rendering */
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
     }
@@ -660,34 +1201,7 @@
       if (wrap.children.length) container.appendChild(wrap);
     }
 
-    function saveSession() {
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          history: chatHistory.slice(-16),
-          messages: savedMessages.slice(-20)
-        }));
-      } catch (e) {}
-    }
-
-    function restoreSession() {
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.messages) && parsed.messages.length) {
-          chatHistory = Array.isArray(parsed.history) ? parsed.history : [];
-          savedMessages = parsed.messages;
-          savedMessages.forEach(m => {
-            const div = addBubble(m.text, m.who, m.fileName ? { name: m.fileName } : null, false);
-            if (m.who === "ai" && Array.isArray(m.sources)) appendSources(div, m.sources);
-          });
-          syncLayout();
-          setTimeout(scrollToBottom, 150);
-        }
-      } catch (e) {}
-    }
-
-    function addBubble(text, who, attachObj, shouldScroll = true) {
+    function addBubble(text, who, attachList, shouldScroll = true) {
       const wb = document.getElementById("welcomeBox");
       if (wb) wb.remove();
       const chat = document.getElementById("chat");
@@ -701,18 +1215,23 @@
         div.innerHTML = renderSafeMd(text);
       } else {
         div.textContent = text;
-        if (attachObj) {
-          if (attachObj.preview) {
-            const img = document.createElement("img");
-            img.src = attachObj.preview;
-            img.className = "user-img-preview";
-            div.appendChild(img);
-          } else if (attachObj.name) {
-            const tag = document.createElement("div");
-            tag.className = "user-file-tag";
-            tag.textContent = "📎 " + attachObj.name;
-            div.appendChild(tag);
-          }
+        if (Array.isArray(attachList) && attachList.length) {
+          const wrap = document.createElement("div");
+          wrap.className = "user-attachments";
+          attachList.forEach(att => {
+            if (att.preview) {
+              const img = document.createElement("img");
+              img.src = att.preview;
+              img.className = "user-img-preview";
+              wrap.appendChild(img);
+            } else if (att.name) {
+              const tag = document.createElement("div");
+              tag.className = "user-file-tag";
+              tag.textContent = "📎 " + att.name;
+              wrap.appendChild(tag);
+            }
+          });
+          div.appendChild(wrap);
         }
       }
       row.appendChild(div);
@@ -722,41 +1241,74 @@
       return div;
     }
 
+    function renderWelcomeScreen() {
+      const list = loadAllConversations();
+      const lastChatHtml = list.length > 0
+        ? `<div><button class="resume-btn" onclick="resumeLastConversation()">↩ Continue Last Chat: ${escapeHtml(list[0].title)}</button></div>`
+        : "";
+
+      document.getElementById("chat").innerHTML = `
+        <div class="welcome" id="welcomeBox">
+          <h2>Ready to Study?</h2>
+          <p>Select your subject and mode above, then ask any chapter, sum, or exam question.</p>
+          ${lastChatHtml}
+          <div class="chips">
+            <button class="chip" onclick="quickAsk('Give me ALL important repeated Government Public Exam 5-mark questions from Unit 1 with complete step-by-step answers.')">All Unit 1 5M Qs</button>
+            <button class="chip" onclick="quickAsk('Give ALL important book-inside interior 1-mark and 2-mark questions from Unit 1 with detailed answers.')">All Book-Inside Qs</button>
+            <button class="chip" onclick="quickAsk('Create 4 new compulsory creative 3-mark sums from Unit 1 and solve all of them in detail step by step.')">Creative Sums</button>
+            <button class="chip" onclick="quickAsk('Teach Unit 1 completely from basics to exam level in simple, detailed steps.')">Teach Unit 1</button>
+          </div>
+        </div>`;
+      syncLayout();
+    }
+
     function quickAsk(text) {
       questionBox.value = text;
       sendMsg();
     }
 
     function newChat() {
+      currentConvId = null;
       chatHistory = [];
       savedMessages = [];
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-      clearAttachment();
+      clearAllAttachments();
       setRandomQuote();
-      document.getElementById("chat").innerHTML = '<div class="welcome" id="welcomeBox"><h2>Ready to Study?</h2><p>Select your subject and mode above, then search any chapter, sum, or exam question.</p></div>';
+      renderWelcomeScreen();
       window.scrollTo(0, 0);
-      syncLayout();
     }
 
     async function sendMsg() {
       const btn = document.getElementById("sendBtn");
-      const q = questionBox.value.trim();
-      const att = currentAttachment;
-      if (!q && !att) return;
+      let q = questionBox.value.trim();
+      const atts = [...currentAttachments];
+      if (!q && !atts.length) return;
+
+      // If starting from a blank screen and user asks to continue last conversation, load it automatically
+      if (savedMessages.length === 0 && /\b(continue|resume|last\s*(chat|conversation|topic)|munnadi|thodar)\b/i.test(q)) {
+        const list = loadAllConversations();
+        if (list.length > 0) {
+          openConversationById(list[0].id);
+        }
+      }
 
       const subject = document.getElementById("subject").value;
       const mode = document.getElementById("mode").value;
-      const userLabel = q || "Solve/explain this attachment";
+      const userLabel = q || `Solve / explain ${atts.length} attached file${atts.length > 1 ? "s" : ""}`;
 
-      addBubble(userLabel, "user", att, true);
-      savedMessages.push({ who: "user", text: userLabel, fileName: att ? att.name : null });
-      saveSession();
+      addBubble(userLabel, "user", atts, true);
+      savedMessages.push({
+        who: "user",
+        text: userLabel,
+        fileNames: atts.map(a => a.name)
+      });
+      persistCurrentConversation();
 
       questionBox.value = "";
+      questionBox.style.height = "auto";
       questionBox.blur();
-      clearAttachment();
+      clearAllAttachments();
       btn.disabled = true;
-      const loading = addBubble("Preparing a complete, detailed answer...", "ai", null, true);
+      const loading = addBubble("Thinking...", "ai", [], true);
 
       const payload = {
         subject,
@@ -764,7 +1316,7 @@
         question: q,
         history: chatHistory,
         pin: savedPin,
-        attachment: att ? { name: att.name, mime_type: att.mime_type, data: att.data } : null
+        attachments: atts.map(a => ({ name: a.name, mime_type: a.mime_type, data: a.data }))
       };
 
       try {
@@ -777,10 +1329,12 @@
         const reply = data.reply || "Sorry, no reply was received.";
         loading.innerHTML = renderSafeMd(reply);
         appendSources(loading, data.sources);
-        chatHistory.push({ role: "user", text: q || ("[Attached: " + att.name + "]") });
+
+        const histUserNote = q + (atts.length ? ` [Attached: ${atts.map(a => a.name).join(", ")}]` : "");
+        chatHistory.push({ role: "user", text: histUserNote.trim() });
         chatHistory.push({ role: "model", text: reply });
         savedMessages.push({ who: "ai", text: reply, sources: data.sources || [] });
-        saveSession();
+        persistCurrentConversation();
         syncLayout();
       } catch (err) {
         loading.textContent = "Sorry, a connection error occurred. If the server just woke up, please wait 20 seconds and try again.";
@@ -796,8 +1350,7 @@
       }
     });
 
-    restoreSession();
-    syncLayout();
+    renderWelcomeScreen();
   </script>
 </body>
 </html>

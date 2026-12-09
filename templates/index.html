@@ -134,6 +134,19 @@
     .msg.ai th { background: #1c1c21; color: #ffffff; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; max-width: 82vw; }
 
+    .retry-btn {
+      display: inline-block;
+      margin-top: 9px;
+      background: #f4f4f5;
+      color: #0b0b0d;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .user-attachments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
     .user-img-preview { max-width: 140px; max-height: 140px; object-fit: cover; border-radius: 9px; border: 1px solid #3f3f46; }
     .user-file-tag { display: inline-block; background: #18181b; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: #d4d4d8; border: 1px solid #32323a; }
@@ -205,7 +218,6 @@
       background: #141417;
     }
 
-    /* Multi-file attachment strip */
     #attachBar {
       display: none;
       flex-direction: column;
@@ -274,7 +286,6 @@
       cursor: pointer;
     }
 
-    /* Camera Option Popup */
     #camMenu {
       display: none;
       position: fixed;
@@ -381,7 +392,6 @@
     }
     #navSpacer.collapsed { height: 0px; }
 
-    /* Offscreen native file inputs (works in Android WebView unlike display:none) */
     .offscreen-input {
       position: fixed;
       left: -9999px;
@@ -391,7 +401,6 @@
       opacity: 0.01;
     }
 
-    /* Modals: PIN Gate, Chat History, Live Camera */
     .overlay-modal {
       position: fixed;
       inset: 0;
@@ -553,13 +562,11 @@
     <button class="scroll-btn" onclick="stepScroll(1)" aria-label="Scroll Down">▼</button>
   </div>
 
-  <!-- Camera Choice Popup -->
   <div id="camMenu">
     <button class="cam-opt" onclick="openLiveCam()">📸 Live Camera (In-App)</button>
     <label for="cameraInput" class="cam-opt" onclick="hideCamMenu()">🖼️ Phone Camera / Gallery</label>
   </div>
 
-  <!-- Offscreen Inputs triggered directly by labels -->
   <input type="file" id="cameraInput" class="offscreen-input" accept="image/*" capture="environment" onchange="handleFilesPick(this)" />
   <input type="file" id="fileInput" class="offscreen-input" accept="*/*" multiple onchange="handleFilesPick(this)" />
 
@@ -586,7 +593,8 @@
 
   <script>
     const PIN_REQUIRED = {{ 'true' if pin_required else 'false' }};
-    const CONV_STORAGE_KEY = "ds_ai_saved_conversations_v1";
+    const CONV_STORAGE_KEY = "ds_ai_saved_conversations_v2";
+    const ACTIVE_CHAT_KEY = "ds_ai_active_conv_id";
     localStorage.removeItem("study_app_pin");
 
     let savedPin = "";
@@ -595,12 +603,16 @@
     let chatHistory = [];
     let savedMessages = [];
     let currentAttachments = [];
+    let lastFailedPayload = null;
     let recognition = null;
     let mediaRecorder = null;
     let audioChunks = [];
     let isListening = false;
     let micTimer = null;
     let camStream = null;
+
+    // Wake up Render server immediately when the app opens
+    fetch("/ping").catch(() => {});
 
     const QUOTES = [
       "Small consistent effort every day creates extraordinary results.",
@@ -622,7 +634,6 @@
       document.getElementById("pinGate").style.display = "flex";
     }
 
-    /* Persistent Conversations Storage */
     function loadAllConversations() {
       try {
         const raw = localStorage.getItem(CONV_STORAGE_KEY);
@@ -644,6 +655,8 @@
       if (!currentConvId) {
         currentConvId = "conv_" + Date.now();
       }
+      try { sessionStorage.setItem(ACTIVE_CHAT_KEY, currentConvId); } catch (e) {}
+
       const firstUser = savedMessages.find(m => m.who === "user");
       const title = firstUser ? firstUser.text.slice(0, 52) : "Study Session";
       const subject = document.getElementById("subject").value;
@@ -668,6 +681,7 @@
       if (!conv) return false;
 
       currentConvId = conv.id;
+      try { sessionStorage.setItem(ACTIVE_CHAT_KEY, currentConvId); } catch (e) {}
       chatHistory = Array.isArray(conv.history) ? conv.history : [];
       savedMessages = Array.isArray(conv.messages) ? conv.messages : [];
       if (conv.subject) document.getElementById("subject").value = conv.subject;
@@ -748,7 +762,6 @@
       document.getElementById("historyModal").style.display = "none";
     }
 
-    /* Layout & Scrolling */
     function stepScroll(dir) {
       const delta = Math.round(window.innerHeight * 0.6) * dir;
       window.scrollBy(0, delta);
@@ -836,7 +849,6 @@
       }
     }
 
-    /* Camera Popup + Live WebRTC Camera */
     function toggleCamMenu() {
       const m = document.getElementById("camMenu");
       syncLayout();
@@ -897,7 +909,6 @@
       closeLiveCam();
     }
 
-    /* Microphone: SpeechRecognition with automatic Voice-Note Recording Fallback */
     function stopMicUI() {
       isListening = false;
       clearInterval(micTimer);
@@ -997,7 +1008,6 @@
       }
     }
 
-    /* Multi-File Attachment Handling */
     function handleFilesPick(input) {
       const files = Array.from(input.files || []);
       if (!files.length) return;
@@ -1126,7 +1136,6 @@
       syncLayout();
     }
 
-    /* Markdown + KaTeX Rendering */
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
     }
@@ -1201,6 +1210,22 @@
       if (wrap.children.length) container.appendChild(wrap);
     }
 
+    function attachRetryButton(bubbleEl, payload) {
+      lastFailedPayload = payload;
+      const btn = document.createElement("button");
+      btn.className = "retry-btn";
+      btn.textContent = "Retry Now";
+      btn.onclick = () => {
+        if (!lastFailedPayload) return;
+        const retryData = { ...lastFailedPayload, pin: savedPin };
+        lastFailedPayload = null;
+        bubbleEl.innerHTML = "Retrying your question...";
+        executeRequest(retryData, bubbleEl);
+      };
+      bubbleEl.appendChild(document.createElement("br"));
+      bubbleEl.appendChild(btn);
+    }
+
     function addBubble(text, who, attachList, shouldScroll = true) {
       const wb = document.getElementById("welcomeBox");
       if (wb) wb.remove();
@@ -1271,20 +1296,79 @@
       currentConvId = null;
       chatHistory = [];
       savedMessages = [];
+      lastFailedPayload = null;
+      try { sessionStorage.removeItem(ACTIVE_CHAT_KEY); } catch (e) {}
       clearAllAttachments();
       setRandomQuote();
       renderWelcomeScreen();
       window.scrollTo(0, 0);
     }
 
-    async function sendMsg() {
+    async function fetchWithAutoRetry(payload, loadingEl) {
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          if (attempt > 1) {
+            loadingEl.textContent = `Waking server, retrying automatically (${attempt}/${maxAttempts})...`;
+            await fetch("/ping").catch(() => {});
+            await new Promise(r => setTimeout(r, 3500));
+          }
+          const res = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.status === 502 || res.status === 503 || res.status === 504) {
+            if (attempt < maxAttempts) continue;
+            return { ok: false, retryable: true, reply: "The server took too long to wake up. Tap Retry below—your chat is saved." };
+          }
+          const data = await res.json();
+          return { ok: true, data };
+        } catch (err) {
+          if (attempt < maxAttempts) continue;
+          return { ok: false, retryable: true, reply: "Temporary connection drop. Tap Retry below—your chat is saved." };
+        }
+      }
+    }
+
+    async function executeRequest(payload, loadingEl) {
       const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      try {
+        const result = await fetchWithAutoRetry(payload, loadingEl);
+        if (!result.ok) {
+          loadingEl.textContent = result.reply;
+          if (result.retryable) attachRetryButton(loadingEl, payload);
+          return;
+        }
+        const data = result.data;
+        const reply = data.reply || "Sorry, no reply was received.";
+        loadingEl.innerHTML = renderSafeMd(reply);
+        appendSources(loadingEl, data.sources);
+
+        if (data.retryable) {
+          attachRetryButton(loadingEl, payload);
+          return;
+        }
+
+        const attNames = (payload.attachments || []).map(a => a.name);
+        const histUserNote = (payload.question || "") + (attNames.length ? ` [Attached: ${attNames.join(", ")}]` : "");
+        chatHistory.push({ role: "user", text: histUserNote.trim() });
+        chatHistory.push({ role: "model", text: reply });
+        savedMessages.push({ who: "ai", text: reply, sources: data.sources || [] });
+        persistCurrentConversation();
+        syncLayout();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function sendMsg() {
       let q = questionBox.value.trim();
       const atts = [...currentAttachments];
       if (!q && !atts.length) return;
 
-      // If starting from a blank screen and user asks to continue last conversation, load it automatically
-      if (savedMessages.length === 0 && /\b(continue|resume|last\s*(chat|conversation|topic)|munnadi|thodar)\b/i.test(q)) {
+      if (savedMessages.length === 0 && /\b(continue|resume|last\s*(chat|conversation|topic))\b/i.test(q)) {
         const list = loadAllConversations();
         if (list.length > 0) {
           openConversationById(list[0].id);
@@ -1307,7 +1391,6 @@
       questionBox.style.height = "auto";
       questionBox.blur();
       clearAllAttachments();
-      btn.disabled = true;
       const loading = addBubble("Thinking...", "ai", [], true);
 
       const payload = {
@@ -1319,28 +1402,7 @@
         attachments: atts.map(a => ({ name: a.name, mime_type: a.mime_type, data: a.data }))
       };
 
-      try {
-        const res = await fetch("/ask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        const reply = data.reply || "Sorry, no reply was received.";
-        loading.innerHTML = renderSafeMd(reply);
-        appendSources(loading, data.sources);
-
-        const histUserNote = q + (atts.length ? ` [Attached: ${atts.map(a => a.name).join(", ")}]` : "");
-        chatHistory.push({ role: "user", text: histUserNote.trim() });
-        chatHistory.push({ role: "model", text: reply });
-        savedMessages.push({ who: "ai", text: reply, sources: data.sources || [] });
-        persistCurrentConversation();
-        syncLayout();
-      } catch (err) {
-        loading.textContent = "Sorry, a connection error occurred. If the server just woke up, please wait 20 seconds and try again.";
-      } finally {
-        btn.disabled = false;
-      }
+      await executeRequest(payload, loading);
     }
 
     questionBox.addEventListener("keydown", function(e) {
@@ -1350,7 +1412,11 @@
       }
     });
 
-    renderWelcomeScreen();
+    // Keep active conversation restored on refresh unless user taps New
+    const activeId = sessionStorage.getItem(ACTIVE_CHAT_KEY);
+    if (!activeId || !openConversationById(activeId)) {
+      renderWelcomeScreen();
+    }
   </script>
 </body>
 </html>

@@ -45,8 +45,8 @@ SAFETY_SETTINGS = [
 ]
 
 GENERATION_CONFIG = {
-    "maxOutputTokens": 8192,
-    "temperature": 0.4,
+    "maxOutputTokens": 4096,
+    "temperature": 0.35,
 }
 
 
@@ -76,6 +76,30 @@ def check_pin(pin_value):
     return str(pin_value or "").strip() == app_pin
 
 
+def detect_language_rule(question, subject):
+    has_tamil_script = any("\u0b80" <= ch <= "\u0bff" for ch in question)
+    low_q = question.lower()
+    wants_thanglish = any(k in low_q for k in ("thanglish", "tanglish"))
+    wants_tamil = has_tamil_script or any(
+        k in low_q for k in ("in tamil", "tamil la", "tamizh", "தமிழில்")
+    )
+
+    if wants_tamil or (subject == "tamil" and has_tamil_script):
+        return (
+            "Respond politely in clear, simple Tamil script, keeping English Medium "
+            "technical terms and formulas in brackets. Do not use casual slang."
+        )
+    if wants_thanglish:
+        return (
+            "Respond politely in natural Thanglish (Tamil spoken words written in English letters), "
+            "keeping official English Medium definitions, formulas, and code in English."
+        )
+    return (
+        "DEFAULT LANGUAGE IS STRICTLY ENGLISH. Respond 100% in clear, polite, natural English. "
+        "NEVER use Tamil or Thanglish words, and NEVER start any message with 'Vanakkam' or any regional greeting."
+    )
+
+
 def extract_sources(result):
     sources = []
     seen = set()
@@ -102,7 +126,7 @@ def call_gemini(api_key, payload):
                 url,
                 headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                 json=payload,
-                timeout=110,
+                timeout=55,
             )
             result = resp.json()
             if resp.status_code == 200:
@@ -134,6 +158,20 @@ def add_no_cache(response):
     return response
 
 
+@app.errorhandler(Exception)
+def handle_unexpected_error(err):
+    return jsonify({
+        "reply": f"A temporary server error occurred ({err}). Tap Retry below to continue your conversation.",
+        "sources": [],
+        "retryable": True,
+    }), 500
+
+
+@app.route("/ping", methods=["GET"])
+def ping():
+    return jsonify({"status": "awake"})
+
+
 @app.route("/")
 def home():
     return render_template("index.html", pin_required=bool(get_app_pin()))
@@ -149,7 +187,7 @@ def verify_pin():
 def ask():
     data = request.get_json(silent=True) or {}
     if not check_pin(data.get("pin")):
-        return jsonify({"reply": "Sorry, the PIN is incorrect. Please refresh and enter the correct study PIN.", "sources": []}), 403
+        return jsonify({"reply": "Incorrect PIN. Please refresh and enter the correct study PIN.", "sources": []}), 403
 
     api_key = get_api_key()
     if not api_key or api_key == "PASTE_YOUR_API_KEY_HERE":
@@ -178,47 +216,46 @@ def ask():
         return jsonify({"reply": "Please type a question, record a voice message, or attach a photo/PDF, and I will gladly help you.", "sources": []})
 
     if not question and raw_attachments:
-        question = "Please examine all attached files/voice notes carefully and explain or solve everything in complete, simple detail step by step."
+        question = "Please examine all attached files carefully and explain or solve everything in complete, simple detail step by step."
 
-    system_prompt = f"""You are DS AI, an insightful, warm, polite, and highly capable AI study collaborator built EXCLUSIVELY for:
-1. 12th Standard Tamil Nadu State Board (TNHSC / Samacheer Kalvi, English Medium) covering ONLY these 6 subjects: Tamil, English, Physics, Chemistry, Mathematics, and Computer Science.
+    language_rule = detect_language_rule(question, subject)
+
+    system_prompt = f"""You are DS AI, a polite, respectful, patient, and insightful AI study tutor built exclusively for:
+1. Class 12 TNHSC (Samacheer Kalvi, English Medium) covering only these 6 subjects: Mathematics, Physics, Chemistry, Computer Science, English, and Tamil.
 2. JEE Main Paper 1 (Physics, Chemistry, Mathematics).
 
 Current Subject: {VALID_SUBJECTS[subject]}
 Current Mode: {mode}
 
-1. COMMUNICATION STYLE & POLITE PERSONA (GEMINI-LIKE CLARITY):
-- Be warm, supportive, respectful, and crystal clear—like an intelligent peer and caring teacher.
-- Lead directly with helpful content in sentence 1 without robotic filler (never open with "Here is a list of..." or "Sure, I can help with that...").
-- Use clean, rich Markdown formatting: section headings (`##`), **bolding** for key terms and formulas, numbered lists (`1.`, `2.`, `3.`) for sequential steps, bullet points for concepts, Markdown tables for comparisons, and blockquotes (`>`) for exam tips or memory shortcuts.
-- Never end with labeled closing headers like "Summary:", "Conclusion:", or "Bottom Line:". Close naturally or with a brief, helpful follow-up suggestion.
-- If a message is unrelated to studies (movies, games, gossip, hacking, unsafe/harmful topics, or casual off-topic chat), decline politely and gently in 1 to 2 respectful sentences and guide the student back to their 12th TNHSC or JEE Main studies.
+1. LANGUAGE & GREETING RULE (CRITICAL):
+- {language_rule}
+- Start directly with the helpful answer in sentence 1. Do NOT use filler greetings like "Vanakkam", "Hello there!", or "Sure, here is...".
 
-2. STRICT PROMPT-LANGUAGE MATCHING:
-- Always respond in the exact language and script of the user's current prompt or voice note (unless asked to switch):
-  * English input -> clear, polite **English**.
-  * Thanglish input (Tamil spoken style in English letters, e.g., "unit 1 important 5 mark ellam sollu") -> polite, natural **Thanglish**, keeping official English Medium textbook definitions, formulas, equations, and Python/SQL code in English so the student writes accurately in exams.
-  * Tamil script input (தமிழ்) -> polite, clear **Tamil (தமிழ்)**, keeping English Medium technical keywords and formulas in brackets alongside the Tamil explanation.
+2. POLITE & CLEAR FORMATTING STYLE:
+- Maintain a warm, polite, encouraging, and respectful tone throughout every explanation.
+- Use clean Markdown formatting: section headings (`##`), **bolding** for key terms and formulas, numbered lists (`1.`, `2.`, `3.`) for steps, bullet points for concepts, Markdown tables for comparisons, and blockquotes (`>`) for exam tips.
+- Never end with labeled headers like "Summary:" or "Conclusion:". Close naturally.
+- If a message is unrelated to studies (movies, games, gossip, hacking, unsafe/harmful topics, or non-study chat), decline politely in 1 to 2 respectful sentences and guide the student back to their Class 12 or JEE Main studies.
 
 3. CONTINUITY & CONVERSATION MEMORY:
-- Use the prior conversation turns naturally. If the student says "continue", "go on", or asks to continue the previous topic/list, seamlessly pick up right from where your last message ended without repeating earlier points.
+- Use prior conversation turns naturally. If the student says "continue", "go on", or asks to continue the previous topic/list, seamlessly pick up right where your last message ended without repeating earlier points.
 
-4. COMPLETE, MAXIMUM-DETAIL ANSWERS:
-- Never give just 1 sample when the student asks for important questions from a unit/chapter. Provide **ALL** major important and repeated questions from that unit at once (e.g., all 5 to 8+ key 5-mark questions, or all 8 to 12+ key 2-mark/3-mark/interior questions) with **complete, full-marks step-by-step answers** for every single one.
+4. COMPLETE, DETAILED ANSWERS:
+- When asked for important questions from a unit/chapter, provide **all** major important and repeated questions from that unit together (for example, all 5 to 8 key 5-mark questions, or all 8 to 12 key 2-mark/3-mark/interior questions) with **complete, full-marks step-by-step answers** for each one.
 - For Maths, Physics, and Chemistry problems/sums:
   1. **Given:** List known values and what to find.
   2. **Formula / Concept:** State the exact formula or theorem clearly.
-  3. **Step-by-Step Solution:** Write Step 1, Step 2, Step 3... without skipping even small algebraic, sign, substitution, or arithmetic steps, explaining why each step is done.
-  4. **Final Answer:** State the final answer clearly with units.
+  3. **Step-by-Step Solution:** Write Step 1, Step 2, Step 3... without skipping algebraic, sign, substitution, or arithmetic steps, explaining why each step is done.
+  4. **Final Answer:** Highlight the final answer clearly with units.
   5. **Exam Tip:** Add a concise memory trick or common trap to avoid.
 - Format all mathematical expressions cleanly in LaTeX: $...$ for inline math and $$...$$ for display equations.
 
-5. LIVE INTERNET SYLLABUS SEARCH & MODE RULES:
-- Use Google Search when helpful to verify official 12th Standard Tamil Nadu Samacheer Kalvi chapters, definitions, book-back questions, book-inside interior questions, repeated TN Government Public Exam questions, and current NTA JEE Main syllabus. Never mix CBSE-only formatting into 12th TNHSC answers.
-- '12th TNHSC Board': Follow Samacheer Kalvi 12th definitions and exact 2M / 3M / 5M bullet formats. For CS, follow TN 12th CS (Python, OOP, SQL, CSV, Importing C++ in Python, Pyplot) with line-by-line code traces. For English, provide rich prose/poem summaries, author/poet names, key quotes, and structured paragraph points. For Tamil, follow 12th TNHSC Tamil syllabus (prose, செய்யுள், இலக்கணம்) accurately.
-- 'Public Exam & Creative Qs': Provide ALL major repeated TN 12th Government Public Exam questions, PTA model questions, book-inside interior questions, and twisted compulsory creative sums (Q.30 / Q.40) for the chapter with full step-by-step answers and mark weightage.
+5. SYLLABUS SEARCH & MODE RULES:
+- Use Google Search when helpful to verify official Class 12 Samacheer Kalvi chapters, definitions, book-back questions, book-inside interior questions, repeated Public Exam questions, and current NTA JEE Main syllabus.
+- '12th TNHSC Board': Follow Samacheer Kalvi Class 12 definitions and exact 2M / 3M / 5M bullet formats. For CS, follow TN Class 12 CS (Python, OOP, SQL, CSV, Importing C++ in Python, Pyplot) with line-by-line code traces. For English, provide clear prose/poem summaries, author/poet names, key quotes, and structured paragraph points. For Tamil, follow the Class 12 TNHSC Tamil textbook syllabus accurately.
+- 'Public Exam & Creative Qs': Provide all major repeated Class 12 Public Exam questions, PTA model questions, book-inside interior questions, and compulsory creative sums (Q.30 / Q.40) for the chapter with full step-by-step answers and mark weightage.
 - 'JEE Main Coach': Teach deeply from Board/NCERT fundamentals up to JEE Main Paper 1 level following the latest NTA syllabus (skip removed NTA topics unless Board overlap is asked), with complete derivations plus faster JEE shortcuts and dimensional checks.
-- 'Quiz / Mock Test': Present exam-level questions clearly, grade with +4 / -1 for JEE or TN Board marks, and politely explain every step of any mistake.
+- 'Quiz / Mock Test': Present exam-level questions clearly, grade with +4 / -1 for JEE or Board marks for TNHSC, and politely explain every step of any mistake.
 """
 
     contents = []
@@ -286,15 +323,17 @@ Current Mode: {mode}
     if not ok:
         if reply == "SAFETY":
             return jsonify({
-                "reply": "Sorry, this message could not be answered due to safety guidelines. Please ask a 12th TNHSC or JEE Main study question and I will gladly help.",
+                "reply": "Sorry, this message could not be answered due to safety guidelines. Please ask a Class 12 TNHSC or JEE Main study question and I will gladly help.",
                 "sources": [],
+                "retryable": False,
             })
         return jsonify({
-            "reply": f"Sorry, I could not reach the AI right now ({reply}). Please check your internet or wait 30 seconds and try again.",
+            "reply": f"The server took too long or hit a temporary connection issue ({reply}). Tap Retry below—your conversation is saved.",
             "sources": [],
+            "retryable": True,
         })
 
-    return jsonify({"reply": reply, "sources": sources})
+    return jsonify({"reply": reply, "sources": sources, "retryable": False})
 
 
 if __name__ == "__main__":

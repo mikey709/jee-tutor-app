@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.1/mermaid.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
@@ -133,6 +134,50 @@
     .msg.ai th, .msg.ai td { border: 1px solid #32323a; padding: 5px 7px; text-align: left; }
     .msg.ai th { background: #1c1c21; color: #ffffff; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 6px 0 !important; max-width: 82vw; }
+
+    /* Rendered Visual Diagram Card */
+    .diagram-card {
+      background: #0f1117;
+      border: 1px solid #2e323d;
+      border-radius: 12px;
+      padding: 8px;
+      margin: 8px 0;
+      width: 100%;
+      max-width: 84vw;
+    }
+    .diagram-stage {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .diagram-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      display: block;
+      border-radius: 8px;
+    }
+    .diagram-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid #1f232d;
+    }
+    .diag-btn {
+      background: #1c1e26;
+      color: #e4e4e7;
+      border: 1px solid #323644;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .diag-btn:active { background: #2c303d; }
 
     .retry-btn {
       display: inline-block;
@@ -467,6 +512,21 @@
       cursor: pointer;
     }
 
+    #diagZoomStage {
+      width: 100%;
+      overflow: auto;
+      background: #0f1117;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid #2e323d;
+    }
+    #diagZoomStage svg {
+      width: 100%;
+      min-width: 320px;
+      height: auto;
+      display: block;
+    }
+
     #camVideo {
       width: 100%;
       max-height: 55vh;
@@ -510,6 +570,17 @@
         <button class="btn-sm" onclick="closeHistoryModal()">Close</button>
       </div>
       <div class="hist-list" id="histList"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Diagram Zoom Modal -->
+  <div class="overlay-modal" id="diagZoomModal">
+    <div class="modal-card" style="max-width:96vw;">
+      <div class="modal-top">
+        <h3>Diagram View</h3>
+        <button class="btn-sm" onclick="closeDiagZoom()">Close</button>
+      </div>
+      <div id="diagZoomStage"></div>
     </div>
   </div>
 
@@ -597,6 +668,12 @@
     const ACTIVE_CHAT_KEY = "ds_ai_active_conv_id";
     localStorage.removeItem("study_app_pin");
 
+    if (typeof mermaid !== "undefined") {
+      try {
+        mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict" });
+      } catch (e) {}
+    }
+
     let savedPin = "";
     let liftEnabled = localStorage.getItem("study_app_lift") !== "off";
     let currentConvId = null;
@@ -610,8 +687,9 @@
     let isListening = false;
     let micTimer = null;
     let camStream = null;
+    let activeDiagramStore = {};
+    let diagUidCounter = 0;
 
-    // Wake up Render server immediately when the app opens
     fetch("/ping").catch(() => {});
 
     const QUOTES = [
@@ -1136,6 +1214,132 @@
       syncLayout();
     }
 
+    /* Visual Diagram Sanitizer, Zoom & PNG Saver */
+    function sanitizeSvgMarkup(rawSvg) {
+      if (typeof DOMPurify === "undefined") return "";
+      return DOMPurify.sanitize(rawSvg, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        ADD_TAGS: ["marker", "defs", "linearGradient", "radialGradient", "stop", "pattern", "clipPath", "mask", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "use"],
+        ADD_ATTR: ["viewBox", "xmlns", "markerWidth", "markerHeight", "refX", "refY", "orient", "markerUnits", "marker-end", "marker-start", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "text-anchor", "dominant-baseline", "dx", "dy", "transform", "fill-opacity", "stroke-opacity", "rx", "ry", "cx", "cy", "r", "x", "y", "x1", "y1", "x2", "y2", "points", "d", "width", "height", "fill", "stroke", "stroke-width", "font-size", "font-weight", "font-family", "id", "href"]
+      });
+    }
+
+    function openDiagZoom(svgHtml) {
+      const stage = document.getElementById("diagZoomStage");
+      stage.innerHTML = svgHtml;
+      document.getElementById("diagZoomModal").style.display = "flex";
+    }
+
+    function closeDiagZoom() {
+      document.getElementById("diagZoomStage").innerHTML = "";
+      document.getElementById("diagZoomModal").style.display = "none";
+    }
+
+    function downloadSvgAsPng(svgEl) {
+      if (!svgEl) return;
+      try {
+        const clone = svgEl.cloneNode(true);
+        const vb = (clone.getAttribute("viewBox") || "0 0 640 380").trim().split(/\s+/).map(Number);
+        const w = (vb.length === 4 && vb[2] > 0) ? vb[2] : 640;
+        const h = (vb.length === 4 && vb[3] > 0) ? vb[3] : 380;
+        clone.setAttribute("width", String(w * 2));
+        clone.setAttribute("height", String(h * 2));
+        if (!clone.getAttribute("xmlns")) {
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        }
+        const svgStr = new XMLSerializer().serializeToString(clone);
+        const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = w * 2;
+          canvas.height = h * 2;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#0f1117";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          const a = document.createElement("a");
+          a.download = "ds-ai-diagram.png";
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        };
+        img.onerror = () => URL.revokeObjectURL(url);
+        img.src = url;
+      } catch (e) {}
+    }
+
+    function buildDiagramToolbar(stageEl) {
+      const bar = document.createElement("div");
+      bar.className = "diagram-actions";
+
+      const zoomBtn = document.createElement("button");
+      zoomBtn.className = "diag-btn";
+      zoomBtn.textContent = "Expand";
+      zoomBtn.onclick = () => openDiagZoom(stageEl.innerHTML);
+
+      const saveBtn = document.createElement("button");
+      saveBtn.className = "diag-btn";
+      saveBtn.textContent = "Save PNG";
+      saveBtn.onclick = () => downloadSvgAsPng(stageEl.querySelector("svg"));
+
+      bar.appendChild(zoomBtn);
+      bar.appendChild(saveBtn);
+      return bar;
+    }
+
+    async function hydrateDiagrams(containerEl) {
+      const placeholders = containerEl.querySelectorAll(".diagram-placeholder");
+      for (const ph of placeholders) {
+        const id = ph.getAttribute("data-diag-id");
+        const item = activeDiagramStore[id];
+        if (!item) continue;
+
+        const card = document.createElement("div");
+        card.className = "diagram-card";
+        const stage = document.createElement("div");
+        stage.className = "diagram-stage";
+
+        if (item.type === "svg") {
+          const cleanSvg = sanitizeSvgMarkup(item.code);
+          if (cleanSvg && cleanSvg.includes("<svg")) {
+            stage.innerHTML = cleanSvg;
+            const svgEl = stage.querySelector("svg");
+            if (svgEl) {
+              svgEl.setAttribute("width", "100%");
+              svgEl.removeAttribute("height");
+            }
+            card.appendChild(stage);
+            card.appendChild(buildDiagramToolbar(stage));
+            ph.replaceWith(card);
+            continue;
+          }
+        } else if (item.type === "mermaid" && typeof mermaid !== "undefined") {
+          try {
+            const uid = "mmd_diag_" + (++diagUidCounter);
+            const rendered = await mermaid.render(uid, item.code);
+            stage.innerHTML = rendered.svg;
+            const svgEl = stage.querySelector("svg");
+            if (svgEl) {
+              svgEl.style.maxWidth = "100%";
+              svgEl.style.height = "auto";
+            }
+            card.appendChild(stage);
+            card.appendChild(buildDiagramToolbar(stage));
+            ph.replaceWith(card);
+            continue;
+          } catch (e) {}
+        }
+
+        const fallbackPre = document.createElement("pre");
+        fallbackPre.textContent = item.code;
+        ph.replaceWith(fallbackPre);
+      }
+      syncLayout();
+    }
+
+    /* Markdown + KaTeX + Diagram Extractor */
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
     }
@@ -1143,7 +1347,22 @@
     function renderSafeMd(text) {
       try {
         const mathBlocks = [];
-        const parts = text.split(/(```[\s\S]*?```)/g);
+
+        // Extract fenced svg or mermaid blocks first
+        let withDiagTokens = text.replace(/```(svg|mermaid)\s*([\s\S]*?)```/gi, (_, kind, code) => {
+          const id = "diag_" + (++diagUidCounter);
+          activeDiagramStore[id] = { type: kind.toLowerCase(), code: code.trim() };
+          return `\n\n@@DIAGRAMBLOCK${id}@@\n\n`;
+        });
+
+        // Also support ```xml blocks that contain an <svg> root element
+        withDiagTokens = withDiagTokens.replace(/```xml\s*(<svg[\s\S]*?<\/svg>)\s*```/gi, (_, code) => {
+          const id = "diag_" + (++diagUidCounter);
+          activeDiagramStore[id] = { type: "svg", code: code.trim() };
+          return `\n\n@@DIAGRAMBLOCK${id}@@\n\n`;
+        });
+
+        const parts = withDiagTokens.split(/(```[\s\S]*?```)/g);
         const protectedText = parts.map((part, idx) => {
           if (idx % 2 === 1) return part;
           let s = part;
@@ -1186,6 +1405,11 @@
           }
           return `<code>${escapeHtml(item.expr)}</code>`;
         });
+
+        html = html.replace(/@@DIAGRAMBLOCK(diag_\d+)@@/g, (_, diagId) => {
+          return `<div class="diagram-placeholder" data-diag-id="${diagId}"></div>`;
+        });
+
         return html;
       } catch (e) {
         return escapeHtml(text);
@@ -1238,6 +1462,7 @@
       div.className = "msg " + who;
       if (who === "ai") {
         div.innerHTML = renderSafeMd(text);
+        hydrateDiagrams(div);
       } else {
         div.textContent = text;
         if (Array.isArray(attachList) && attachList.length) {
@@ -1344,6 +1569,7 @@
         const data = result.data;
         const reply = data.reply || "Sorry, no reply was received.";
         loadingEl.innerHTML = renderSafeMd(reply);
+        await hydrateDiagrams(loadingEl);
         appendSources(loadingEl, data.sources);
 
         if (data.retryable) {
@@ -1412,7 +1638,6 @@
       }
     });
 
-    // Keep active conversation restored on refresh unless user taps New
     const activeId = sessionStorage.getItem(ACTIVE_CHAT_KEY);
     if (!activeId || !openConversationById(activeId)) {
       renderWelcomeScreen();

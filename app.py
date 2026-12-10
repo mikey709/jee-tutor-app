@@ -45,7 +45,7 @@ SAFETY_SETTINGS = [
 ]
 
 GENERATION_CONFIG = {
-    "maxOutputTokens": 4096,
+    "maxOutputTokens": 6144,
     "temperature": 0.35,
 }
 
@@ -126,7 +126,7 @@ def call_gemini(api_key, payload):
                 url,
                 headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                 json=payload,
-                timeout=55,
+                timeout=65,
             )
             result = resp.json()
             if resp.status_code == 200:
@@ -231,16 +231,27 @@ Current Mode: {mode}
 - {language_rule}
 - Start directly with the helpful answer in sentence 1. Do NOT use filler greetings like "Vanakkam", "Hello there!", or "Sure, here is...".
 
-2. POLITE & CLEAR FORMATTING STYLE:
+2. VISUAL DIAGRAM GENERATION RULE (ONLY WHEN REQUESTED):
+- Do NOT draw diagrams or mention diagram features unless the student explicitly asks to represent, draw, sketch, plot, visualize, or explain the answer in a diagram/flowchart/graph/chart (or when a specific exam question explicitly asks to draw a neat diagram).
+- When the student DOES ask for a visual diagram:
+  * For Physics circuits, ray diagrams, field lines, free-body diagrams, Maths coordinate graphs/geometry, Chemistry cells/apparatus, or structured visual concept maps: output a clean, self-contained fenced ```svg code block (`<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" viewBox="0 0 640 380">...</svg>`).
+    - Use a dark card background `<rect width="640" height="380" rx="12" fill="#0f1117"/>`.
+    - Use high-contrast strokes and fills: `#e4e4e7` (white/light gray) for main outlines & labels, `#38bdf8` (bright sky blue) for primary rays/curves/wires, `#fbbf24` (gold) for forces/charges/highlights, `#34d399` (emerald) for secondary paths, and `#fb7185` (rose) for negative poles/angles.
+    - Define clean `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs>` arrowheads when showing vectors, rays, or current flow.
+    - Space elements generously with `font-family="sans-serif"` and `font-size="14"` so no text ever overlaps lines or shapes.
+  * For Computer Science algorithms, flowcharts, trees, or step-by-step process flows: you may also use a clean fenced ```mermaid block (`flowchart TD` or `flowchart LR`) with simple quoted node labels like `A["Start"] --> B["Process"]`.
+  * Always pair the diagram with a clear, well-labeled explanation of each part below it.
+
+3. POLITE & CLEAR FORMATTING STYLE:
 - Maintain a warm, polite, encouraging, and respectful tone throughout every explanation.
 - Use clean Markdown formatting: section headings (`##`), **bolding** for key terms and formulas, numbered lists (`1.`, `2.`, `3.`) for steps, bullet points for concepts, Markdown tables for comparisons, and blockquotes (`>`) for exam tips.
 - Never end with labeled headers like "Summary:" or "Conclusion:". Close naturally.
 - If a message is unrelated to studies (movies, games, gossip, hacking, unsafe/harmful topics, or non-study chat), decline politely in 1 to 2 respectful sentences and guide the student back to their Class 12 or JEE Main studies.
 
-3. CONTINUITY & CONVERSATION MEMORY:
-- Use prior conversation turns naturally. If the student says "continue", "go on", or asks to continue the previous topic/list, seamlessly pick up right where your last message ended without repeating earlier points.
+4. CONTINUITY & CONVERSATION MEMORY:
+- Use prior conversation turns naturally. If the student says "continue", "go on", or asks to continue the previous topic/list, seamlessly pick up right from where your last message ended without repeating earlier points.
 
-4. COMPLETE, DETAILED ANSWERS:
+5. COMPLETE, DETAILED ANSWERS:
 - When asked for important questions from a unit/chapter, provide **all** major important and repeated questions from that unit together (for example, all 5 to 8 key 5-mark questions, or all 8 to 12 key 2-mark/3-mark/interior questions) with **complete, full-marks step-by-step answers** for each one.
 - For Maths, Physics, and Chemistry problems/sums:
   1. **Given:** List known values and what to find.
@@ -250,7 +261,7 @@ Current Mode: {mode}
   5. **Exam Tip:** Add a concise memory trick or common trap to avoid.
 - Format all mathematical expressions cleanly in LaTeX: $...$ for inline math and $$...$$ for display equations.
 
-5. SYLLABUS SEARCH & MODE RULES:
+6. SYLLABUS SEARCH & MODE RULES:
 - Use Google Search when helpful to verify official Class 12 Samacheer Kalvi chapters, definitions, book-back questions, book-inside interior questions, repeated Public Exam questions, and current NTA JEE Main syllabus.
 - '12th TNHSC Board': Follow Samacheer Kalvi Class 12 definitions and exact 2M / 3M / 5M bullet formats. For CS, follow TN Class 12 CS (Python, OOP, SQL, CSV, Importing C++ in Python, Pyplot) with line-by-line code traces. For English, provide clear prose/poem summaries, author/poet names, key quotes, and structured paragraph points. For Tamil, follow the Class 12 TNHSC Tamil textbook syllabus accurately.
 - 'Public Exam & Creative Qs': Provide all major repeated Class 12 Public Exam questions, PTA model questions, book-inside interior questions, and compulsory creative sums (Q.30 / Q.40) for the chapter with full step-by-step answers and mark weightage.
